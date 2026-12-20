@@ -1,0 +1,32 @@
+title = "EDS Business Launch Engine secret scanning"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "paystack-secret-key"
+description = "Paystack secret key"
+regex = '''sk_(live|test)_[0-9a-zA-Z]{20,}'''
+keywords = ["sk_live_", "sk_test_"]
+
+[[rules]]
+id = "supabase-service-role-or-secret-key"
+description = "Supabase secret or service role key"
+regex = '''(sb_secret_[0-9A-Za-z_-]{20,}|service_role[^\n]{0,40}eyJ[0-9A-Za-z_-]{10,}\.[0-9A-Za-z_-]{10,})'''
+keywords = ["sb_secret_", "service_role"]
+
+[[rules]]
+id = "postgres-url-with-password"
+description = "Postgres connection string with an embedded password"
+regex = '''postgres(ql)?://[^:\s/]+:[^@\s]{6,}@[^\s'"]+'''
+keywords = ["postgres://", "postgresql://"]
+
+[allowlist]
+description = "Documented placeholders"
+regexes = [
+  '''postgres(ql)?://postgres:postgres@(localhost|127\.0\.0\.1)''',
+  '''<[A-Z_]+>''',
+]
+paths = [
+  '''(^|/)\.env\.example$''',
+]

@@ -4,9 +4,18 @@ The operational engine that lets Everyday Digital Services (EDS, everydaydigital
 
 > Your Business. Your Website. Your Digital Future.
 
-## Status: planning only, awaiting approval
+## Status: Phase 1 (foundations) implemented, awaiting review
 
-This repository currently contains the Phase 1 architecture and planning report. **No application code has been written, nothing has been deployed, and no external service has been connected.** Implementation begins only after EDS has reviewed and approved the documents below and resolved the blocking decisions in [docs/20-open-decisions.md](docs/20-open-decisions.md).
+The planning documents were approved and Phase 1 of [docs/18-development-milestones.md](docs/18-development-milestones.md) has been built:
+
+- Monorepo (`apps/web`, `packages/*`) with CI: price-literal scan, privileged-import guard, typecheck, lint, tests, build, secret scan.
+- Database migrations for identity, tenancy, audit, the commercial catalogue (versioned prices with approval workflow) and entitlements, all under Row Level Security.
+- A tenant isolation and governance test suite that runs every migration and policy in CI.
+- Customer and staff sign-in (Supabase Auth), with MFA enforced for staff in the database.
+- Design tokens and primitives, with a catalogue at `/design-system`.
+- A seed that publishes the ₦47,500 baseline through the same approval workflow an administrator uses.
+
+**Nothing is deployed and no external service is connected.** Running against a real Supabase project needs EDS-owned accounts (decision D-04). Architecture decisions taken during implementation are in [docs/decisions](docs/decisions/README.md). See [CONTRIBUTING.md](CONTRIBUTING.md) to run the project.
 
 ## Product boundary
 
@@ -53,6 +62,22 @@ Non-negotiable rules carried through every document:
 - **[Proposal]** is a recommendation from the planning team that is not yet agreed.
 - Supplier prices were read from public supplier pages on 20 December 2026 and must be re-verified before procurement.
 
+## Repository layout
+
+| Path | Contents |
+|------|----------|
+| `apps/web` | Next.js app serving the marketing site, Website Manager, EDS Admin and (from Phase 3) tenant sites, routed by hostname |
+| `packages/db` | Database interface, actor context (`withActor`), postgres.js and PGlite adapters, test harness |
+| `packages/domain-pricing` | Money, price calculation, catalogue and price-version service |
+| `packages/domain-entitlements` | Effective entitlements and feature gates |
+| `packages/domain-identity` | Role model, capabilities, identity loading |
+| `packages/observability` | Structured JSON logging with request correlation and redaction |
+| `packages/ui` | Design tokens and primitives |
+| `packages/seed` | Reference data and initial catalogue |
+| `supabase/migrations` | SQL migrations (schema, RLS, functions) |
+| `tooling/scripts` | CI guard scripts |
+| `docs` | Planning documents and decision records |
+
 ## Approval gate
 
-Review the documents in order (01, 02, 08, 17 and 20 give the fastest overview of product, architecture, the mandatory pricing rule, cost and open questions). Then record decisions in [docs/20-open-decisions.md](docs/20-open-decisions.md). Phase 1 implementation starts only on written approval.
+Each phase starts only on written approval. Phase 2 (doc 18) is next once Phase 1 has been reviewed.

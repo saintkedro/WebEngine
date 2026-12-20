@@ -10,12 +10,13 @@ export type EffectiveEntitlement =
 
 export class EntitlementError extends Error {
   override name = 'EntitlementError';
-  constructor(
-    readonly code: 'not_entitled' | 'limit_reached',
-    readonly feature: string,
-    message: string,
-  ) {
+  readonly code: 'not_entitled' | 'limit_reached';
+  readonly feature: string;
+
+  constructor(code: 'not_entitled' | 'limit_reached', feature: string, message: string) {
     super(message);
+    this.code = code;
+    this.feature = feature;
   }
 }
 

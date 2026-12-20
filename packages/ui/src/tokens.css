@@ -1,0 +1,114 @@
+/*
+ * EDS design tokens for EDS-owned surfaces (marketing, Website Manager, EDS Admin).
+ * Tenant websites use theme tokens from their theme package instead (docs/07).
+ * Brand colours are provisional until EDS confirms its brand guide.
+ */
+:root {
+  /* Colour: neutrals */
+  --eds-color-bg: #ffffff;
+  --eds-color-bg-subtle: #f6f7f9;
+  --eds-color-bg-muted: #eceef2;
+  --eds-color-border: #d8dce3;
+  --eds-color-border-strong: #b4bbc7;
+  --eds-color-text: #161a21;
+  --eds-color-text-muted: #525b6b;
+  --eds-color-text-inverse: #ffffff;
+
+  /* Colour: brand and intent */
+  --eds-color-primary: #0f5c4d;
+  --eds-color-primary-hover: #0b4a3e;
+  --eds-color-primary-subtle: #e3f2ee;
+  --eds-color-accent: #e8a317;
+  --eds-color-info: #1f5fbf;
+  --eds-color-info-subtle: #e6effb;
+  --eds-color-success: #1d7a3e;
+  --eds-color-success-subtle: #e5f4ea;
+  --eds-color-warning: #9a5b00;
+  --eds-color-warning-subtle: #fdf1dc;
+  --eds-color-danger: #b42318;
+  --eds-color-danger-hover: #931c13;
+  --eds-color-danger-subtle: #fdeceb;
+  --eds-color-focus: #1f5fbf;
+
+  /* Typography */
+  --eds-font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --eds-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --eds-text-xs: 0.75rem;
+  --eds-text-sm: 0.875rem;
+  --eds-text-md: 1rem;
+  --eds-text-lg: 1.125rem;
+  --eds-text-xl: 1.375rem;
+  --eds-text-2xl: 1.75rem;
+  --eds-text-3xl: 2.25rem;
+  --eds-leading-tight: 1.2;
+  --eds-leading-normal: 1.5;
+  --eds-weight-regular: 400;
+  --eds-weight-medium: 500;
+  --eds-weight-bold: 650;
+
+  /* Spacing (4px base) */
+  --eds-space-1: 0.25rem;
+  --eds-space-2: 0.5rem;
+  --eds-space-3: 0.75rem;
+  --eds-space-4: 1rem;
+  --eds-space-5: 1.5rem;
+  --eds-space-6: 2rem;
+  --eds-space-7: 3rem;
+  --eds-space-8: 4rem;
+
+  /* Shape and depth */
+  --eds-radius-sm: 4px;
+  --eds-radius-md: 8px;
+  --eds-radius-lg: 12px;
+  --eds-radius-full: 999px;
+  --eds-shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06);
+  --eds-shadow-md: 0 4px 12px rgb(16 24 40 / 0.08);
+
+  /* Interaction */
+  --eds-focus-ring: 0 0 0 3px color-mix(in srgb, var(--eds-color-focus) 40%, transparent);
+  --eds-duration-fast: 120ms;
+  --eds-control-height: 2.5rem;
+  --eds-content-width: 72rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --eds-duration-fast: 0ms;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--eds-font-sans);
+  font-size: var(--eds-text-md);
+  line-height: var(--eds-leading-normal);
+  color: var(--eds-color-text);
+  background: var(--eds-color-bg);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--eds-focus-ring);
+}
+
+.eds-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

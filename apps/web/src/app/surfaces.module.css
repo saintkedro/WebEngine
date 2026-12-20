@@ -1,0 +1,112 @@
+.page {
+  padding: var(--eds-space-7) 0;
+}
+
+.hero h1 {
+  margin: 0 0 var(--eds-space-3);
+  font-size: var(--eds-text-3xl);
+  line-height: var(--eds-leading-tight);
+}
+
+.lead {
+  margin: 0;
+  max-width: 40rem;
+  font-size: var(--eds-text-lg);
+  color: var(--eds-color-text-muted);
+}
+
+.price {
+  display: flex;
+  align-items: center;
+  gap: var(--eds-space-3);
+  margin: 0;
+  font-size: var(--eds-text-2xl);
+  font-weight: var(--eds-weight-bold);
+}
+
+.muted {
+  margin: 0;
+  color: var(--eds-color-text-muted);
+  font-size: var(--eds-text-sm);
+}
+
+.narrow {
+  max-width: 26rem;
+  margin: 0 auto;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eds-space-4);
+  padding: var(--eds-space-3) var(--eds-space-4);
+  border-bottom: 1px solid var(--eds-color-border);
+  background: var(--eds-color-bg);
+}
+
+.topbarAdmin {
+  composes: topbar;
+  background: var(--eds-color-text);
+  color: var(--eds-color-text-inverse);
+  border-bottom-color: transparent;
+}
+
+.brand {
+  font-weight: var(--eds-weight-bold);
+  text-decoration: none;
+  color: inherit;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--eds-text-sm);
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: var(--eds-space-2) var(--eds-space-3);
+  border-bottom: 1px solid var(--eds-color-border);
+  vertical-align: top;
+}
+
+.table th {
+  color: var(--eds-color-text-muted);
+  font-weight: var(--eds-weight-medium);
+}
+
+.qr {
+  width: 200px;
+  height: 200px;
+  border: 1px solid var(--eds-color-border);
+  border-radius: var(--eds-radius-md);
+}
+
+.code {
+  font-family: var(--eds-font-mono);
+  word-break: break-all;
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--eds-space-3);
+}
+
+.swatch {
+  border: 1px solid var(--eds-color-border);
+  border-radius: var(--eds-radius-md);
+  overflow: hidden;
+  font-size: var(--eds-text-xs);
+}
+
+.swatchColor {
+  height: 3rem;
+}
+
+.swatch p {
+  margin: 0;
+  padding: var(--eds-space-2);
+}

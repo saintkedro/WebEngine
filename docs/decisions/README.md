@@ -1,0 +1,14 @@
+# Architecture decision records
+
+Short records of decisions made during implementation, especially where the
+implementation differs from the approved planning documents. Each record states
+the context, the decision, and its consequences.
+
+| ADR | Title | Status |
+|-----|-------|--------|
+| [0001](0001-phase-1-stack-and-tooling.md) | Phase 1 stack and tooling | Accepted |
+| [0002](0002-database-tests-with-pglite.md) | Database tests with PGlite and a Supabase shim | Accepted |
+| [0003](0003-row-level-security-model.md) | Row Level Security model and privilege hardening | Accepted |
+| [0004](0004-server-data-access-and-staff-mfa.md) | Server data access with actor context, and staff MFA in the database | Accepted |
+| [0005](0005-host-routing-with-proxy.md) | Host-based routing with the Next.js proxy | Accepted |
+| [0006](0006-phase-1-schema-scope.md) | Phase 1 schema scope and deviations from doc 04 | Accepted |

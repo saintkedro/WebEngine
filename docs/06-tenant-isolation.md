@@ -60,7 +60,7 @@ Seed two businesses (A and B), each with: an owner, an editor, a viewer; a websi
 
 A test iterates **every table** in `public` (using the system catalogue) and fails if a table is not listed in an allow-list of either:
 
-- tenant tables (must have `business_id`, RLS enabled and forced, at least one policy), or
+- tenant tables (must have `business_id`, RLS enabled, at least one policy; see [ADR-0003](decisions/0003-row-level-security-model.md) on why RLS is enabled rather than forced), or
 - global tables (explicitly reviewed as non-tenant, for example `industries`).
 
 This makes forgetting RLS on a new table a failing build, not a review comment.

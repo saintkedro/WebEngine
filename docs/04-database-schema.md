@@ -320,7 +320,7 @@ Append-only inbox for webhooks: `id`, `provider`, `event_id text` (unique with p
 
 ## 10. Row Level Security outline
 
-All tables in `public` have RLS **enabled and forced**. No table is readable by the `anon` role except through explicit security-definer functions that return only published content.
+All tables in `public` and `audit` have RLS **enabled** and at least one policy. RLS is not forced on the table owner: the security-definer helper functions run as the owner and would otherwise recurse into the policies they serve, while every API role (`anon`, `authenticated`) is always subject to RLS (see [ADR-0003](decisions/0003-row-level-security-model.md)). No table is readable by the `anon` role except through explicit security-definer functions or reviewed views that return only published content.
 
 ### Helper functions (in `private`, security definer, stable)
 

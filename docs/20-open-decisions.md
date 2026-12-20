@@ -76,10 +76,10 @@ These block foundation work or would cause rework if answered late.
 | D-42 | Rich text format and sanitisation approach | Phase 3 | Block-based JSON with marks, restricted Markdown | Block-based JSON with limited marks |
 | D-43 | Internationalisation: languages beyond English, right-to-left | Phase 3 | English only, plus Nigerian languages later | English only at launch. Structure copy so translation is possible |
 | D-44 | Search and filter engine for large catalogues (properties, menu) | Phase 3 | Postgres full text and trigram, external search | Postgres (sufficient at expected scale) |
-| D-45 | Staff authentication: SSO or MFA only | Phase 1 | | MFA enforced. SSO if the plan includes it later |
+| D-45 | Staff authentication: SSO or MFA only | Phase 1 | | MFA enforced. SSO if the plan includes it later. **Implemented in Phase 1:** TOTP MFA, enforced in the database ([ADR-0004](decisions/0004-server-data-access-and-staff-mfa.md)) |
 | D-46 | Whether to keep Vercel as the long-term host or plan a migration | Phase 8 | Stay, hybrid with Cloudflare CDN, full migration | Decide using measured pilot bandwidth and quotes (D-24) |
-| D-47 | Monorepo tooling and package manager | Phase 1 | Turborepo with pnpm, Nx | Turborepo with pnpm |
-| D-48 | Design system documentation tooling | Phase 1 | Storybook, alternatives | Storybook or equivalent |
+| D-47 | Monorepo tooling and package manager | Phase 1 | Turborepo with pnpm, Nx | Turborepo with pnpm. **Phase 1 used Turborepo with npm workspaces** ([ADR-0001](decisions/0001-phase-1-stack-and-tooling.md)); switching to pnpm remains possible |
+| D-48 | Design system documentation tooling | Phase 1 | Storybook, alternatives | Storybook or equivalent. **Phase 1 used an in-app `/design-system` catalogue** ([ADR-0001](decisions/0001-phase-1-stack-and-tooling.md)) |
 
 ## 5. Confirmed requirements versus assumptions ledger
 
