@@ -10,6 +10,9 @@ const schema = z.object({
   EDS_MARKETING_HOST: z.string().default('localhost:3000'),
   EDS_APP_HOST: z.string().default('app.localhost:3000'),
   EDS_ADMIN_HOST: z.string().default('admin.localhost:3000'),
+  EDS_PREVIEW_HOST: z.string().default('preview.localhost:3000'),
+  /** Signs draft preview links. Without it, draft previews are switched off. At least 32 characters. */
+  EDS_PREVIEW_SECRET: z.string().min(32).optional(),
   EDS_ENABLE_DESIGN_SYSTEM: z.enum(['true', 'false']).optional(),
   NEXT_PUBLIC_SUPABASE_URL: z.url().optional(),
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(20).optional(),
@@ -38,6 +41,7 @@ export function hostConfig(): HostConfig {
     marketingHost: e.EDS_MARKETING_HOST.toLowerCase(),
     appHost: e.EDS_APP_HOST.toLowerCase(),
     adminHost: e.EDS_ADMIN_HOST.toLowerCase(),
+    previewHost: e.EDS_PREVIEW_HOST.toLowerCase(),
   };
 }
 

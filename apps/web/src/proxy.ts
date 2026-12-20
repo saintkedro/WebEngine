@@ -11,6 +11,16 @@ import { classifyHost, internalPath, normaliseHost } from './lib/hosts.ts';
 
 const ADMIN_PUBLIC_PATHS = new Set(['/sign-in']);
 
+// Draft previews are private, short-lived and must never be indexed, cached or leaked through a
+// Referer header (the access token is in the URL). They load no scripts and nothing from other origins.
+const PREVIEW_HEADERS: Record<string, string> = {
+  'Cache-Control': 'private, no-store',
+  'X-Robots-Tag': 'noindex, nofollow, noarchive',
+  'Referrer-Policy': 'no-referrer',
+  'Content-Security-Policy':
+    "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: https:; form-action 'none'; frame-ancestors 'none'; base-uri 'none'",
+};
+
 export async function proxy(request: NextRequest) {
   const host = normaliseHost(request.headers.get('host'));
   if (!host) {
@@ -30,6 +40,9 @@ export async function proxy(request: NextRequest) {
   const rewrite = () => {
     const response = NextResponse.rewrite(target, { request: { headers: requestHeaders } });
     response.headers.set('x-request-id', requestId);
+    if (surface === 'preview') {
+      for (const [name, value] of Object.entries(PREVIEW_HEADERS)) response.headers.set(name, value);
+    }
     return response;
   };
 

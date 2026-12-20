@@ -1,0 +1,18 @@
+{
+  "name": "@eds/theme-hospitality-retreat",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./manifest": "./src/manifest.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@eds/content-model": "*",
+    "@eds/theme-kit": "*"
+  }
+}

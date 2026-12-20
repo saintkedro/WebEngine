@@ -4,9 +4,11 @@ The operational engine that lets Everyday Digital Services (EDS, everydaydigital
 
 > Your Business. Your Website. Your Digital Future.
 
-## Status: Phase 1 (foundations) implemented, awaiting review
+## Status: Phase 2 (theme system) implemented, awaiting review
 
-The planning documents were approved and Phase 1 of [docs/18-development-milestones.md](docs/18-development-milestones.md) has been built:
+The planning documents were approved. Phase 1 (foundations) is committed. Phase 2 of [docs/18-development-milestones.md](docs/18-development-milestones.md) has been built on top of it.
+
+**Phase 1:**
 
 - Monorepo (`apps/web`, `packages/*`) with CI: price-literal scan, privileged-import guard, typecheck, lint, tests, build, secret scan.
 - Database migrations for identity, tenancy, audit, the commercial catalogue (versioned prices with approval workflow) and entitlements, all under Row Level Security.
@@ -14,6 +16,15 @@ The planning documents were approved and Phase 1 of [docs/18-development-milesto
 - Customer and staff sign-in (Supabase Auth), with MFA enforced for staff in the database.
 - Design tokens and primitives, with a catalogue at `/design-system`.
 - A seed that publishes the ₦47,500 baseline through the same approval workflow an administrator uses.
+
+**Phase 2:**
+
+- A versioned content model (pages, sections, brand and display settings) validated by Zod schemas, with six industry blueprints and realistic sample content that never invents testimonials or prices.
+- A theme contract and registry, base section renderers and 12 Essential themes (two per industry) that differ by palette, type, shape and layout variants and ship no client JavaScript.
+- A theme catalogue at /themes with public sample previews, and a signed-token draft preview on a separate preview host.
+- Theme switching on a draft with a compatibility report, no content mutation (verified by content hash for every theme pair in an industry), and a customisation panel.
+- A theme quality gate (contrast, markup, CSS budget, section-by-variant render matrix, axe) that every launch theme passes in CI.
+- Tenant site hostnames still return 404 until publication is built in Phase 3.
 
 **Nothing is deployed and no external service is connected.** Running against a real Supabase project needs EDS-owned accounts (decision D-04). Architecture decisions taken during implementation are in [docs/decisions](docs/decisions/README.md). See [CONTRIBUTING.md](CONTRIBUTING.md) to run the project.
 
@@ -80,4 +91,4 @@ Non-negotiable rules carried through every document:
 
 ## Approval gate
 
-Each phase starts only on written approval. Phase 2 (doc 18) is next once Phase 1 has been reviewed.
+Each phase starts only on written approval. Phase 3 (doc 18) starts only once Phase 2 has been reviewed and approved, including the design review and accessibility report that Phase 2 requires.

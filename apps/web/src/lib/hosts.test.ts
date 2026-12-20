@@ -5,6 +5,7 @@ const config = {
   marketingHost: 'everydaydigital.ng',
   appHost: 'app.everydaydigital.ng',
   adminHost: 'admin.everydaydigital.ng',
+  previewHost: 'preview.everydaydigital.ng',
 };
 
 describe('host routing', () => {
@@ -13,6 +14,7 @@ describe('host routing', () => {
     expect(classifyHost('www.everydaydigital.ng', config)).toBe('marketing');
     expect(classifyHost('app.everydaydigital.ng', config)).toBe('app');
     expect(classifyHost('admin.everydaydigital.ng', config)).toBe('admin');
+    expect(classifyHost('preview.everydaydigital.ng', config)).toBe('preview');
     expect(classifyHost('mamaputkitchen.com', config)).toBe('tenant');
     expect(classifyHost('admin.everydaydigital.ng.evil.com', config)).toBe('tenant');
   });
@@ -21,6 +23,7 @@ describe('host routing', () => {
     expect(internalPath('marketing', 'x', '/')).toBe('/site-marketing');
     expect(internalPath('app', 'x', '/sign-in')).toBe('/site-app/sign-in');
     expect(internalPath('admin', 'x', '/pricing')).toBe('/site-admin/pricing');
+    expect(internalPath('preview', 'x', '/abc.def/about')).toBe('/site-preview/abc.def/about');
     expect(internalPath('tenant', 'shop.ng', '/menu')).toBe('/site-tenant/shop.ng/menu');
   });
 

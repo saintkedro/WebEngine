@@ -60,3 +60,12 @@ alter default privileges in schema public grant all on sequences to anon, authen
 create schema if not exists extensions;
 grant usage on schema extensions to anon, authenticated, service_role;
 `;
+
+/**
+ * The same platform setup without default grants on new public objects, as newer Supabase
+ * projects are created (the API roles then need explicit grants). See migration 0800.
+ */
+export const SUPABASE_SHIM_RESTRICTED_SQL = SUPABASE_SHIM_SQL.replace(
+  /^alter default privileges in schema public grant all on \w+ to anon, authenticated, service_role;\n/gm,
+  '',
+);

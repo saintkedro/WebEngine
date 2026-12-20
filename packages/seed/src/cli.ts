@@ -2,6 +2,7 @@ import { createPostgresDb } from '@eds/db/postgres';
 import { runSeed } from './index.ts';
 
 // Usage: DATABASE_URL=postgres://... npm run db:seed
+// Add --publish-essential-themes to publish the Essential themes (after their quality gate has passed).
 // Refuses to run against production unless --confirm-production is passed.
 
 const url = process.env.DATABASE_URL;
@@ -17,7 +18,9 @@ if (process.env.EDS_ENV === 'production' && !process.argv.includes('--confirm-pr
 
 const db = createPostgresDb({ url, max: 1 });
 try {
-  const report = await runSeed(db);
+  const report = await runSeed(db, new Date(), {
+    publishEssentialThemes: process.argv.includes('--publish-essential-themes'),
+  });
   console.log(JSON.stringify(report, null, 2));
 } catch (error) {
   console.error('Seed failed:', (error as Error).message);

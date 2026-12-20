@@ -26,7 +26,7 @@ const SERVER_ONLY_MODULES = [
 
 const violations = [];
 
-for (const file of walk(ROOT, ['apps', 'packages'], ['.ts', '.tsx', '.js', '.mjs'])) {
+for (const file of walk(ROOT, ['apps', 'packages', 'themes'], ['.ts', '.tsx', '.js', '.mjs'])) {
   const { rel, text } = file;
   const imports = importsOf(text);
   const isClient = /^\s*['"]use client['"]/m.test(text.split('\n').slice(0, 5).join('\n'));

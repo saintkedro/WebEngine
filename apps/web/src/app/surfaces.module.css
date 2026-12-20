@@ -110,3 +110,95 @@
   margin: 0;
   padding: var(--eds-space-2);
 }
+
+/* Theme catalogue and previews */
+.themeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: var(--eds-space-4);
+}
+
+.swatchRow {
+  display: flex;
+  gap: var(--eds-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swatchDot {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--eds-color-border);
+  border-radius: 999px;
+}
+
+.deviceTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--eds-space-2);
+}
+
+.deviceFrameWrap {
+  display: flex;
+  justify-content: center;
+  padding: var(--eds-space-4);
+  background: var(--eds-color-bg-subtle, #f3f4f6);
+  border: 1px solid var(--eds-color-border);
+  border-radius: var(--eds-radius-md);
+  overflow-x: auto;
+}
+
+.deviceFrame {
+  max-width: 100%;
+  height: 44rem;
+  border: 1px solid var(--eds-color-border);
+  background: #fff;
+}
+
+.previewBanner {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--eds-space-2) var(--eds-space-4);
+  padding: var(--eds-space-2) var(--eds-space-4);
+  background: #1f2937;
+  color: #ffffff;
+  font: 0.9rem/1.4 system-ui, sans-serif;
+  text-align: center;
+}
+
+.previewBanner a {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.optionGroup {
+  display: grid;
+  gap: var(--eds-space-2);
+  margin: 0;
+  padding: var(--eds-space-3);
+  border: 1px solid var(--eds-color-border);
+  border-radius: var(--eds-radius-md);
+}
+
+.optionGroup legend {
+  padding: 0 var(--eds-space-2);
+  font-weight: var(--eds-weight-medium);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--eds-space-2);
+}
+
+.list {
+  margin: 0;
+  padding-left: 1.25rem;
+}

@@ -7,7 +7,7 @@ import { citext } from '@electric-sql/pglite/contrib/citext';
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
 import { withActor, type ActorContext, type AssuranceLevel, type Db, type Sql } from '../index.ts';
 import { createPgliteDb } from '../pglite.ts';
-import { SUPABASE_SHIM_SQL } from './supabase-shim.ts';
+import { SUPABASE_SHIM_RESTRICTED_SQL, SUPABASE_SHIM_SQL } from './supabase-shim.ts';
 
 export { createFixtures, rows, type Fixtures, type TenantFixture } from './fixtures.ts';
 
@@ -40,11 +40,23 @@ export interface TestDatabase {
  * Creates an in-memory Postgres with the Supabase shim and every migration applied.
  * Each call is fully isolated.
  */
-export async function createTestDatabase(): Promise<TestDatabase> {
+export interface TestDatabaseOptions {
+  /**
+   * Which Supabase platform default to emulate. 'legacy' grants the API roles ALL on new
+   * public tables (the long-standing default); 'restricted' grants nothing, as newer
+   * projects do. Defaults to 'legacy'.
+   */
+  platformDefaults?: 'legacy' | 'restricted';
+  /** Migration file names to skip (used to compare states before and after a migration). */
+  skipMigrations?: string[];
+}
+
+export async function createTestDatabase(options: TestDatabaseOptions = {}): Promise<TestDatabase> {
   const pg = await PGlite.create({ extensions: { citext, btree_gist, pg_trgm } });
-  await pg.exec(SUPABASE_SHIM_SQL);
+  await pg.exec(options.platformDefaults === 'restricted' ? SUPABASE_SHIM_RESTRICTED_SQL : SUPABASE_SHIM_SQL);
 
   for (const file of await listMigrations()) {
+    if (options.skipMigrations?.includes(file)) continue;
     const sql = await readFile(join(MIGRATIONS_DIR, file), 'utf8');
     try {
       await pg.exec(sql);

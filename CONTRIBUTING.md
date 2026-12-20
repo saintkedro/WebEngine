@@ -28,10 +28,14 @@ Most browsers resolve `*.localhost` to your machine automatically.
 Without configuration the app runs, but sign-in and live prices show as unavailable; nothing is simulated. To connect a project (EDS-owned, decision D-04):
 
 1. Copy `.env.example` to `apps/web/.env.local` and fill in the Supabase URL, publishable key and `DATABASE_URL`. Never commit this file.
-2. Apply the migrations in `supabase/migrations` in filename order (`supabase db push` with the Supabase CLI, or the SQL editor).
+2. Apply the migrations: `npm run db:migrate` (add `-- --dry-run` to list what is pending). It applies `supabase/migrations` in order, one transaction per file, and refuses to run if an already applied migration was edited. Use a **pooler** connection string for `DATABASE_URL` (Connect > Session pooler, port 5432); the direct `db.<ref>.supabase.co` host is IPv6-only. Percent-encode special characters in the password (`@` is `%40`).
 3. In Supabase Auth settings, add `http://app.localhost:3000/auth/callback` (and the production equivalent) to the redirect URLs, and keep TOTP MFA enabled.
 4. Seed reference data and the initial catalogue: `npm run db:seed`. It is idempotent and never overwrites changes made in EDS Admin.
 5. Create staff: sign up a user, then as a database administrator insert a row into `public.staff_profiles` (role `support`, `operator`, `admin` or `super_admin`). Staff must set up an authenticator app at first admin sign-in.
+
+## Themes
+
+A theme is a package in 	hemes/ that supplies a manifest and CSS; the shared renderers live in packages/theme-kit. Run the gate with pm test --workspace @eds/theme-quality. Draft previews need EDS_PREVIEW_HOST and EDS_PREVIEW_SECRET (at least 32 characters; see .env.example). Without them previews are unavailable; nothing is simulated.
 
 ## Rules that CI enforces
 

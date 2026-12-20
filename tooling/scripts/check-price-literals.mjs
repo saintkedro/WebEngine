@@ -25,7 +25,7 @@ const PATTERNS = [
 ];
 
 const violations = [];
-for (const file of walk(ROOT, ['apps', 'packages', 'supabase'], ['.ts', '.tsx', '.js', '.mjs', '.css', '.sql', '.json'])) {
+for (const file of walk(ROOT, ['apps', 'packages', 'themes', 'supabase'], ['.ts', '.tsx', '.js', '.mjs', '.css', '.sql', '.json'])) {
   if (ALLOWED.some((re) => re.test(file.rel))) continue;
   file.text.split(/\r?\n/).forEach((line, index) => {
     if (line.includes('price-literal-ok:')) return;

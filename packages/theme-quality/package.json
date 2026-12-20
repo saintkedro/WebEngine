@@ -1,0 +1,26 @@
+{
+  "name": "@eds/theme-quality",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@eds/content-model": "*",
+    "@eds/theme-kit": "*",
+    "@eds/theme-registry": "*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^30.0.0",
+    "axe-core": "^4.14.1",
+    "jsdom": "^31.3.0"
+  }
+}

@@ -12,3 +12,5 @@ the context, the decision, and its consequences.
 | [0004](0004-server-data-access-and-staff-mfa.md) | Server data access with actor context, and staff MFA in the database | Accepted |
 | [0005](0005-host-routing-with-proxy.md) | Host-based routing with the Next.js proxy | Accepted |
 | [0006](0006-phase-1-schema-scope.md) | Phase 1 schema scope and deviations from doc 04 | Accepted |
+| [0007](0007-phase-2-theme-system.md) | Phase 2 theme system: content model, renderer, preview and switching | Accepted |
+| [0008](0008-supabase-connection-and-api-grants.md) | Connecting to Supabase: migration runner, explicit API-role grants, JSON parameters | Accepted |

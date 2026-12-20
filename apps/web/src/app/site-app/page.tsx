@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Alert, Badge, Card, Container, Inline, Stack } from '@eds/ui';
 import { memberCan } from '@eds/domain-identity';
 import { SignOutButton } from '@/components/SignOutButton';
@@ -40,6 +41,7 @@ export default async function ManagerDashboard() {
                       ? 'You can edit this business’s website content.'
                       : 'You have view-only access to this business.'}
                   </p>
+                  <Link href={`/website?business=${m.businessId}`}>Website</Link>
                 </Stack>
               </Card>
             ))

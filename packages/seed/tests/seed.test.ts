@@ -67,4 +67,20 @@ describe('seed', () => {
     );
     expect(events).toEqual([{ actor_type: 'system' }, { actor_type: 'system' }]);
   });
+
+  it('registers the bundled themes as drafts and publishes Essential themes only when asked', async () => {
+    const [before] = await rows<{ total: number; published: number }>(
+      t.admin,
+      `select count(*)::int as total, count(*) filter (where status = 'published')::int as published from public.themes`,
+    );
+    expect(before!.total).toBe(12);
+    expect(before!.published).toBe(0);
+
+    const report = await runSeed(t.db, new Date(), { publishEssentialThemes: true });
+    expect(report.themes.published).toHaveLength(12);
+
+    const again = await runSeed(t.db, new Date(), { publishEssentialThemes: true });
+    expect(again.themes.published).toEqual([]);
+    expect(again.themes.versionsCreated).toEqual([]);
+  });
 });

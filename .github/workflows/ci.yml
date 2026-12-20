@@ -39,7 +39,7 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Tests (RLS, tenant isolation, pricing governance, entitlements)
+      - name: Tests (RLS, tenant isolation, pricing governance, entitlements, theme quality gate and switching)
         run: npm run test
 
       - name: Build web app

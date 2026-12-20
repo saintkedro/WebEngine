@@ -9,6 +9,9 @@ import { createTestDatabase, rows, type TestDatabase } from '../src/testing/inde
 const REVIEWED_VIEWS = new Set([
   // Owner-privileged by design: the only path for visitors to read prices (docs/08).
   'public.public_price_list',
+  // Owner-privileged by design: published themes and their manifests for the public
+  // catalogue. The theme tables themselves stay staff-only (ADR-0007).
+  'public.public_theme_catalogue',
 ]);
 
 /** private.* functions anonymous visitors may execute (pure lookups on auth.uid()). */

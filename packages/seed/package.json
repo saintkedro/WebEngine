@@ -14,7 +14,9 @@
   },
   "dependencies": {
     "@eds/db": "*",
-    "@eds/domain-pricing": "*"
+    "@eds/domain-pricing": "*",
+    "@eds/domain-themes": "*",
+    "@eds/theme-registry": "*"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3"

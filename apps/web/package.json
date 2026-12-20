@@ -12,11 +12,16 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@eds/content-model": "*",
     "@eds/db": "*",
+    "@eds/domain-content": "*",
     "@eds/domain-entitlements": "*",
     "@eds/domain-identity": "*",
     "@eds/domain-pricing": "*",
+    "@eds/domain-themes": "*",
     "@eds/observability": "*",
+    "@eds/theme-kit": "*",
+    "@eds/theme-registry": "*",
     "@eds/ui": "*",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",

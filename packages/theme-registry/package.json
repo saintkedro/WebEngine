@@ -1,0 +1,31 @@
+{
+  "name": "@eds/theme-registry",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./load": "./src/load.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@eds/content-model": "*",
+    "@eds/theme-kit": "*",
+    "@eds/theme-edu-campus": "*",
+    "@eds/theme-edu-scholar": "*",
+    "@eds/theme-estate-haven": "*",
+    "@eds/theme-estate-landmark": "*",
+    "@eds/theme-food-fresh": "*",
+    "@eds/theme-food-hearth": "*",
+    "@eds/theme-hospitality-coast": "*",
+    "@eds/theme-hospitality-retreat": "*",
+    "@eds/theme-retail-atelier": "*",
+    "@eds/theme-retail-market": "*",
+    "@eds/theme-services-clarity": "*",
+    "@eds/theme-services-counsel": "*"
+  }
+}

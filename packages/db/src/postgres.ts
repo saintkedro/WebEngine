@@ -20,6 +20,19 @@ function wrap(executor: Executor): Sql {
 }
 
 /**
+ * JSON parameters. By convention (and as PGlite behaves) callers pass JSON as already
+ * serialised text, for example `$1::jsonb` with `JSON.stringify(value)`. postgres.js would
+ * serialise that string a second time for json and jsonb parameters, storing a JSON string
+ * instead of the object. Strings are passed through; anything else is serialised.
+ */
+export const jsonParameterType = {
+  to: 114,
+  from: [114, 3802],
+  serialize: (value: unknown): string => (typeof value === 'string' ? value : JSON.stringify(value)),
+  parse: (text: string): unknown => JSON.parse(text),
+};
+
+/**
  * Database adapter for Supabase Postgres. Prepared statements are disabled so the
  * adapter works through Supabase's transaction-mode connection pooler.
  */
@@ -28,6 +41,7 @@ export function createPostgresDb(options: PostgresDbOptions): Db {
     max: options.max ?? 5,
     prepare: false,
     idle_timeout: 20,
+    types: { json: jsonParameterType },
   });
 
   return {

@@ -10,6 +10,8 @@ import {
   submitPriceForApproval,
   upsertFeatureDefinition,
 } from '@eds/domain-pricing';
+import { syncThemeRegistry, type SyncReport } from '@eds/domain-themes';
+import { THEME_MANIFESTS } from '@eds/theme-registry';
 import { FEATURES, INDUSTRIES, PRODUCTS } from './data.ts';
 
 export interface SeedReport {
@@ -18,6 +20,16 @@ export interface SeedReport {
   productsCreated: string[];
   pricesPublished: string[];
   skipped: string[];
+  themes: SyncReport;
+}
+
+export interface SeedOptions {
+  /**
+   * Publish the Essential themes that are still drafts. Off by default: publishing a theme is a
+   * release decision, taken after its quality gate has passed. Never republishes a theme an
+   * administrator has unpublished.
+   */
+  publishEssentialThemes?: boolean;
 }
 
 async function seedIndustries(tx: Sql): Promise<number> {
@@ -47,7 +59,7 @@ async function hasPublishedPrice(tx: Sql, productId: string, currency: string, i
  * and published prices are left untouched, so it never overrides admin changes.
  * Runs as the system actor (service role); audit events record actor 'system'.
  */
-export async function runSeed(db: Db, now: Date = new Date()): Promise<SeedReport> {
+export async function runSeed(db: Db, now: Date = new Date(), options: SeedOptions = {}): Promise<SeedReport> {
   return withActor(db, { kind: 'service' }, async (tx) => {
     const report: SeedReport = {
       industries: await seedIndustries(tx),
@@ -55,6 +67,7 @@ export async function runSeed(db: Db, now: Date = new Date()): Promise<SeedRepor
       productsCreated: [],
       pricesPublished: [],
       skipped: [],
+      themes: { themesCreated: [], versionsCreated: [], draftVersionsUpdated: [], unchanged: [], published: [] },
     };
 
     for (const feature of FEATURES) {
@@ -93,6 +106,10 @@ export async function runSeed(db: Db, now: Date = new Date()): Promise<SeedRepor
       await publishPrice(tx, draft.id);
       report.pricesPublished.push(`${seed.product.sku} ${seed.price.currency} v${draft.version}`);
     }
+
+    report.themes = await syncThemeRegistry(tx, THEME_MANIFESTS, {
+      publishEssential: options.publishEssentialThemes ?? false,
+    });
 
     await tx.query(
       `select private.log_audit('seed.run', null, 'seed', null, null, $1::jsonb)`,
