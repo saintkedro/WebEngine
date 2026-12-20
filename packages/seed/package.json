@@ -1,0 +1,22 @@
+{
+  "name": "@eds/seed",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "seed": "node src/cli.ts"
+  },
+  "dependencies": {
+    "@eds/db": "*",
+    "@eds/domain-pricing": "*"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
+  }
+}

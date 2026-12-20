@@ -1,0 +1,36 @@
+{
+  "name": "eds-business-launch-engine",
+  "private": true,
+  "description": "EDS Business Launch Engine: website production and customer management platform for Everyday Digital Services.",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "packageManager": "npm@10.9.8",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev --filter=@eds/web",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:prices": "node tooling/scripts/check-price-literals.mjs",
+    "check:imports": "node tooling/scripts/check-forbidden-imports.mjs",
+    "verify": "npm run check:prices && npm run check:imports && npm run typecheck && npm run lint && npm run test",
+    "db:seed": "npm run seed --workspace @eds/seed"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^22.0.0",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.17",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,108 @@
+erDiagram
+  businesses ||--o{ business_memberships : has
+  auth_users ||--o{ business_memberships : belongs
+  auth_users ||--o| staff_profiles : may_be
+  businesses ||--|| websites : owns
+  businesses ||--o{ business_locations : has
+  websites ||--o{ website_pages : contains
+  website_pages ||--o{ page_sections : contains
+  websites ||--o{ catalog_categories : groups
+  websites ||--o{ catalog_items : lists
+  catalog_categories ||--o{ catalog_items : classifies
+  websites ||--o{ media_assets : stores
+  websites ||--o{ enquiries : receives
+  websites ||--o{ publications : publishes
+  publications ||--o{ publication_pages : snapshots
+  websites }o--|| theme_versions : uses
+  themes ||--o{ theme_versions : versions
+  theme_versions ||--o{ theme_section_support : supports
+  themes }o--|| industries : targets
+  businesses }o--|| industries : classified_as
+  websites ||--o{ domains : served_by
+
+  commercial_products ||--o{ price_records : priced_by
+  commercial_products ||--o{ product_feature_grants : grants
+  feature_definitions ||--o{ product_feature_grants : granted_by
+  commercial_products ||--o{ price_schedules : scheduled
+  discount_rules }o--o{ commercial_products : applies_to
+  tax_rules ||--o{ price_records : applied_to
+  quotes ||--o{ quote_items : contains
+  businesses ||--o{ quotes : requests
+  quotes ||--o| orders : becomes
+  businesses ||--o{ orders : places
+  orders ||--o{ order_line_items : contains
+  orders ||--o{ payments : paid_by
+  payments ||--o{ payment_events : logs
+  payments ||--o{ refunds : refunded_by
+  orders ||--o{ invoices : documented_by
+  businesses ||--o{ entitlements : holds
+  order_line_items ||--o{ entitlements : source_of
+  businesses ||--o{ subscriptions : renews
+  subscriptions ||--o{ subscription_events : logs
+  subscriptions ||--o{ price_change_notices : notified
+
+  orders ||--o| production_jobs : triggers
+  websites ||--o{ production_jobs : produced_by
+  production_jobs ||--o{ production_events : logs
+  production_jobs ||--o{ qa_results : checked_by
+  production_jobs ||--o{ review_tasks : reviewed_by
+
+  domains ||--o{ domain_events : logs
+  domains ||--o{ dns_checks : verified_by
+
+  businesses ||--o{ support_tickets : raises
+  support_tickets ||--o{ support_messages : contains
+  businesses ||--o{ notifications : receives
+  auth_users ||--o{ audit_events : performs
+
+  businesses {
+    uuid id PK
+    text legal_name
+    text display_name
+    text slug
+    uuid industry_id FK
+    text status
+    jsonb settings
+  }
+  websites {
+    uuid id PK
+    uuid business_id FK
+    uuid theme_version_id FK
+    uuid active_publication_id FK
+    text status
+    jsonb brand_settings
+  }
+  commercial_products {
+    uuid id PK
+    text sku
+    text category
+    text status
+    jsonb metadata
+  }
+  price_records {
+    uuid id PK
+    uuid product_id FK
+    bigint amount_minor
+    text currency
+    text billing_interval
+    text pricing_model
+    timestamptz effective_from
+    timestamptz effective_to
+    int version
+    text status
+  }
+  order_line_items {
+    uuid id PK
+    uuid order_id FK
+    jsonb product_snapshot
+    jsonb price_snapshot
+    bigint line_total_minor
+  }
+  entitlements {
+    uuid id PK
+    uuid business_id FK
+    text feature_key
+    int quantity
+    timestamptz valid_until
+    uuid source_line_item_id FK
+  }
