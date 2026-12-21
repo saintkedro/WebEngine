@@ -45,9 +45,15 @@ describe('seed', () => {
     expect(record!.published_at).not.toBeNull();
   });
 
-  it('only lists products that have a published price', async () => {
+  it('only lists the advertised offer, with a published price', async () => {
     const listed = await t.asAnon((tx) => listPublicPrices(tx));
     expect(listed.map((p) => p.sku)).toEqual([CORE_PACKAGE_SKU]);
+
+    const advertised = await rows<{ sku: string }>(
+      t.admin,
+      'select sku from public.commercial_products where is_advertised order by sku',
+    );
+    expect(advertised).toEqual([{ sku: CORE_PACKAGE_SKU }]);
   });
 
   it('is idempotent and never overrides existing data', async () => {

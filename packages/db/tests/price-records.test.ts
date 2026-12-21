@@ -78,8 +78,8 @@ beforeAll(async () => {
   productId = await t.asUser(f.staff.admin, async (tx) => {
     const [row] = await rows<{ id: string }>(
       tx,
-      `insert into public.commercial_products (sku, name, category, status)
-       values ('TEST-CORE', 'Test core package', 'core_package', 'active') returning id`,
+      `insert into public.commercial_products (sku, name, category, status, is_advertised)
+       values ('TEST-CORE', 'Test core package', 'core_package', 'active', true) returning id`,
     );
     return row!.id;
   });

@@ -13,6 +13,7 @@ import {
   listPublicPrices,
   publishPrice,
   resolvePrice,
+  setProductAdvertised,
   setProductFeatureGrants,
   submitPriceForApproval,
   upsertFeatureDefinition,
@@ -45,6 +46,7 @@ describe('catalogue service', () => {
         name: 'Test package',
         category: 'core_package',
         status: 'active',
+        isAdvertised: true,
       });
       await setProductFeatureGrants(tx, product.id, [{ featureKey: 'site_pages', quantity: 5 }]);
       return product.id;
@@ -113,6 +115,19 @@ describe('catalogue service', () => {
       }),
     );
     expect(next.version).toBe(2);
+  });
+
+  it('lets an admin stop and resume advertising a product, and refuses everyone else', async () => {
+    await t.asUser(f.staff.admin, (tx) => setProductAdvertised(tx, productId, false));
+    expect(await t.asAnon((tx) => listPublicPrices(tx, { sku: 'TEST-PKG' }))).toEqual([]);
+
+    await expectDenied(() => t.asUser(f.staff.operator, (tx) => setProductAdvertised(tx, productId, true)));
+    await expect(
+      t.asUser(f.staff.admin, (tx) => setProductAdvertised(tx, '00000000-0000-0000-0000-000000000000', true)),
+    ).rejects.toThrow(/not found/);
+
+    await t.asUser(f.staff.admin, (tx) => setProductAdvertised(tx, productId, true));
+    expect(await t.asAnon((tx) => listPublicPrices(tx, { sku: 'TEST-PKG' }))).toHaveLength(1);
   });
 
   it('returns null when a product cannot be bought in a currency', async () => {

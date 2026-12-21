@@ -56,9 +56,12 @@ The decisions below were proposed in conversation and approved by the product ow
    into the EDS website would create a second source of truth and is not allowed.
    - The endpoint returns the advertised offer only: its price, **renewal and recurring prices**
      (disclosed up front, D-14), availability and the time the price was read. It does **not**
-     list every catalogue item. Add-ons and custom work are quoted by staff. How a product is
-     marked as publicly advertised is open (D-58); the existing `public_price_list` view is
-     the source, and the endpoint must not expose more than it does.
+     list every catalogue item. Add-ons and custom work are quoted by staff. **Implemented
+     (D-58):** a product has an `is_advertised` flag, and `public_price_list` returns a product
+     only when it is active, advertised and has a currently effective published price.
+     Add-ons can never be advertised (database check), only admin staff can change the flag,
+     and each change is audited (`offer.advertise`, `offer.unadvertise`). Migration
+     `20261221000900_advertised_offer.sql`. The endpoint must not expose more than the view.
    - If the call fails, the page shows "Contact us for the current price". It never falls
      back to a typed amount.
 3. The EDS website is a static HTML, CSS and JavaScript site. It calls the engine from the

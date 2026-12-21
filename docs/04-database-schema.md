@@ -180,6 +180,7 @@ These are **customer-displayed prices** for the customer's own products. They ar
 | name, description | text | Customer-facing. |
 | category | product_category | The 16 required categories. |
 | status | `draft`, `active`, `inactive`, `archived` | Activation and archiving. |
+| is_advertised | boolean, default false | Added by ADR-0009 (migration 0900). The public price list shows only active, advertised products with a published price. Never true for add-ons (check constraint). Changes are audited. |
 | is_recurring_capable | boolean | |
 | min_quantity, max_quantity | int nullable | |
 | unit_label | text nullable | For example `page`, `landing page`. |

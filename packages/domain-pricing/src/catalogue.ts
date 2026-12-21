@@ -39,6 +39,8 @@ export const productInput = z.object({
   category: z.enum(PRODUCT_CATEGORIES),
   status: z.enum(['draft', 'active', 'inactive', 'archived']).default('draft'),
   isAddon: z.boolean().default(false),
+  /** Publicly listed on the EDS website. Never true for add-ons (database check). */
+  isAdvertised: z.boolean().default(false),
   isRecurringCapable: z.boolean().default(false),
   minQuantity: z.number().int().nonnegative().default(1),
   maxQuantity: z.number().int().positive().nullable().default(null),
@@ -165,16 +167,30 @@ export async function createProduct(tx: Sql, input: ProductInput): Promise<{ id:
   const p = productInput.parse(input);
   const { rows } = await tx.query<{ id: string }>(
     `insert into public.commercial_products
-       (sku, name, description, category, status, is_addon, is_recurring_capable,
+       (sku, name, description, category, status, is_addon, is_advertised, is_recurring_capable,
         min_quantity, max_quantity, unit_label, created_by, updated_by)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, auth.uid(), auth.uid())
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, auth.uid(), auth.uid())
      returning id`,
     [
-      p.sku, p.name, p.description, p.category, p.status, p.isAddon, p.isRecurringCapable,
-      p.minQuantity, p.maxQuantity, p.unitLabel,
+      p.sku, p.name, p.description, p.category, p.status, p.isAddon, p.isAdvertised,
+      p.isRecurringCapable, p.minQuantity, p.maxQuantity, p.unitLabel,
     ],
   );
   return rows[0]!;
+}
+
+/**
+ * Marks a product as the publicly advertised offer, or removes it from the public list.
+ * Admin staff only (database policy); every change is audited. Add-ons cannot be
+ * advertised. A product also needs to be active with a published price to appear.
+ */
+export async function setProductAdvertised(tx: Sql, productId: string, advertised: boolean): Promise<void> {
+  const { rows } = await tx.query(
+    `update public.commercial_products set is_advertised = $2, updated_by = auth.uid()
+      where id = $1 returning id`,
+    [productId, advertised],
+  );
+  if (!rows[0]) throw new Error(`Product ${productId} was not found or is not visible to this actor`);
 }
 
 export async function setProductFeatureGrants(
@@ -288,7 +304,11 @@ export interface PublicPrice {
   priceValidUntil: Date | null;
 }
 
-/** Currently effective public prices. Safe for any actor, including anonymous visitors. */
+/**
+ * Currently effective prices of the advertised offer only (ADR-0009). Add-ons and any
+ * product not marked as advertised are never returned. Safe for any actor, including
+ * anonymous visitors.
+ */
 export async function listPublicPrices(
   tx: Sql,
   filter: { sku?: string; currency?: string } = {},

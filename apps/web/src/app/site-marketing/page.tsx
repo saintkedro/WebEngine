@@ -7,8 +7,8 @@ import styles from '../surfaces.module.css';
 async function loadCorePackages(): Promise<PublicPrice[] | null> {
   if (!isDatabaseConfigured()) return null;
   try {
-    const prices = await runAs({ kind: 'anonymous' }, (tx) => listPublicPrices(tx, { currency: 'NGN' }));
-    return prices.filter((p) => p.category === 'core_package');
+    // The public list already contains the advertised offer only (ADR-0009).
+    return await runAs({ kind: 'anonymous' }, (tx) => listPublicPrices(tx, { currency: 'NGN' }));
   } catch {
     return null;
   }

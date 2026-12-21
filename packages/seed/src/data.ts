@@ -81,6 +81,7 @@ export const PRODUCTS: SeedProduct[] = [
         'one year of eligible domain registration and hosting, and the Website Manager.',
       category: 'core_package',
       status: 'active',
+      isAdvertised: true,
       maxQuantity: 1,
     },
     grants: [
