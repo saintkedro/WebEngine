@@ -1,12 +1,12 @@
 # EDS Business Launch Engine
 
-The operational engine that lets Everyday Digital Services (EDS, everydaydigital.ng) produce, manage and renew professional websites for small businesses, with a 2027 ambition of 20,000 published businesses.
+The production and delivery engine of Everyday Digital Services (EDS, everydaydigital.ng), a web development company. EDS uses it to produce client websites from blueprints, themes and structured content instead of from scratch, and each client receives a working website plus the EDS Website Manager to run it. Its first offer is the time-limited Business Launch Package, with a 2027 ambition of 20,000 published businesses; the same workflow serves EDS's custom website and app projects ([ADR-0009](docs/decisions/0009-product-direction-and-delivery-workflow.md)).
 
 > Your Business. Your Website. Your Digital Future.
 
-## Status: Phase 2 (theme system) implemented, awaiting review
+## Status: Phase 3 (client delivery and Website Manager) approved, step 1 in review
 
-The planning documents were approved. Phase 1 (foundations) is committed. Phase 2 of [docs/18-development-milestones.md](docs/18-development-milestones.md) has been built on top of it.
+The planning documents were approved. Phase 1 (foundations) is committed. Phase 2 (theme system) was approved by the product owner on 21 December 2026; its human review items (design review of each theme, keyboard and screen-reader review, throttled-device performance run) remain open. Phase 3 is approved and re-baselined by [ADR-0009](docs/decisions/0009-product-direction-and-delivery-workflow.md); step 1 (decision record and documentation) is awaiting review. See [docs/18-development-milestones.md](docs/18-development-milestones.md).
 
 **Phase 1:**
 
@@ -21,16 +21,24 @@ The planning documents were approved. Phase 1 (foundations) is committed. Phase 
 
 - A versioned content model (pages, sections, brand and display settings) validated by Zod schemas, with six industry blueprints and realistic sample content that never invents testimonials or prices.
 - A theme contract and registry, base section renderers and 12 Essential themes (two per industry) that differ by palette, type, shape and layout variants and ship no client JavaScript.
-- A theme catalogue at /themes with public sample previews, and a signed-token draft preview on a separate preview host.
+- A theme catalogue at `/themes` with public sample previews, and a signed-token draft preview on a separate preview host.
 - Theme switching on a draft with a compatibility report, no content mutation (verified by content hash for every theme pair in an industry), and a customisation panel.
 - A theme quality gate (contrast, markup, CSS budget, section-by-variant render matrix, axe) that every launch theme passes in CI.
 - Tenant site hostnames still return 404 until publication is built in Phase 3.
 
-**Nothing is deployed and no external service is connected.** Running against a real Supabase project needs EDS-owned accounts (decision D-04). Architecture decisions taken during implementation are in [docs/decisions](docs/decisions/README.md). See [CONTRIBUTING.md](CONTRIBUTING.md) to run the project.
+**Nothing is deployed.** A development Supabase project can be connected locally ([ADR-0008](docs/decisions/0008-supabase-connection-and-api-grants.md)); no other external service is connected. Staging and production need EDS-owned accounts (decision D-04). Architecture decisions taken during implementation are in [docs/decisions](docs/decisions/README.md). See [CONTRIBUTING.md](CONTRIBUTING.md) to run the project.
 
 ## Product boundary
 
-This is an internal website production and customer management engine with customer self-service. It is **not** an unrestricted public website-building SaaS. EDS controls the production framework, approved themes, infrastructure, integrations and commercial offerings. Customers manage their own business content through the EDS Website Manager.
+This is EDS's internal website production and delivery engine, and its output is a client deliverable: a working website and the EDS Website Manager. It is **not** an unrestricted public website-building SaaS. EDS controls the production framework, approved themes, infrastructure, integrations and commercial offerings. Clients manage their own business content through the EDS Website Manager.
+
+Baseline decisions ([ADR-0009](docs/decisions/0009-product-direction-and-delivery-workflow.md)):
+
+- **No public sign-up.** Owners are invited when EDS provisions their business.
+- **Sales happen on the EDS website**, which reads prices from the engine and sends quote requests to it as leads.
+- **One workflow model** for every engagement: offers, versioned workflow templates (launch package, custom website, later apps) and projects with audited transitions, approvals and payment gates.
+- **No lock-in.** Clients can download their published website and use it without EDS; export is never a paid feature.
+- **Engine first.** Custom websites are built on the engine with bespoke themes; bespoke-code projects get a project portal.
 
 Non-negotiable rules carried through every document:
 
@@ -53,9 +61,9 @@ Non-negotiable rules carried through every document:
 | 06 | [Tenant isolation](docs/06-tenant-isolation.md) | Isolation layers and the cross-tenant leakage test plan |
 | 07 | [Theme architecture](docs/07-theme-architecture.md) | Theme contract, blueprints, customisation, switching and migration |
 | 08 | [Pricing engine](docs/08-pricing-engine.md) | Central pricing, versioning, quotations, snapshots, admin controls |
-| 09 | [Customer journey](docs/09-customer-journey.md) | Business customer journey and visitor journeys by industry |
-| 10 | [Production workflow](docs/10-production-workflow.md) | State machine, generation, automated checks, review, throughput |
-| 11 | [Website Manager wireframes](docs/11-wireframes-website-manager.md) | Customer dashboard screen descriptions |
+| 09 | [Customer journey](docs/09-customer-journey.md) | Client journeys (launch package and custom website) and visitor journeys by industry |
+| 10 | [Production workflow](docs/10-production-workflow.md) | Workflow templates, launch package template, generation, automated checks, review, throughput |
+| 11 | [Website Manager wireframes](docs/11-wireframes-website-manager.md) | Client dashboard modules and screen descriptions |
 | 12 | [EDS Admin wireframes](docs/12-wireframes-eds-admin.md) | Administration screen descriptions and role matrix |
 | 13 | [Add-ons and entitlements](docs/13-addon-entitlements.md) | Purchase and activation flow, backend enforcement |
 | 14 | [Domain and hosting](docs/14-domain-hosting.md) | Domain workflows, ownership policy, shared hosting, backups |
@@ -77,18 +85,25 @@ Non-negotiable rules carried through every document:
 
 | Path | Contents |
 |------|----------|
-| `apps/web` | Next.js app serving the marketing site, Website Manager, EDS Admin and (from Phase 3) tenant sites, routed by hostname |
+| `apps/web` | Next.js app serving the public theme showcase, Website Manager, EDS Admin, the preview host and (from Phase 3) tenant sites, routed by hostname. The offer's sales page lives on the EDS website ([ADR-0009](docs/decisions/0009-product-direction-and-delivery-workflow.md)) |
 | `packages/db` | Database interface, actor context (`withActor`), postgres.js and PGlite adapters, test harness |
 | `packages/domain-pricing` | Money, price calculation, catalogue and price-version service |
 | `packages/domain-entitlements` | Effective entitlements and feature gates |
 | `packages/domain-identity` | Role model, capabilities, identity loading |
 | `packages/observability` | Structured JSON logging with request correlation and redaction |
 | `packages/ui` | Design tokens and primitives |
-| `packages/seed` | Reference data and initial catalogue |
+| `packages/content-model` | Content schemas, design tokens, industry blueprints, sample content, theme manifest builder |
+| `packages/theme-kit` | Theme manifest schema, base section renderers, site renderer and base CSS |
+| `packages/theme-registry` | Registry of bundled themes (manifests) and the renderer loader |
+| `packages/theme-quality` | Theme quality gate (contrast, markup, CSS, render matrix, accessibility) |
+| `packages/domain-content` | Draft website creation and loading, content hash |
+| `packages/domain-themes` | Registry sync, catalogue, switch planning and apply, customisation |
+| `themes/*` | The 12 Essential theme packages |
+| `packages/seed` | Reference data, initial catalogue and theme registry sync |
 | `supabase/migrations` | SQL migrations (schema, RLS, functions) |
 | `tooling/scripts` | CI guard scripts |
 | `docs` | Planning documents and decision records |
 
 ## Approval gate
 
-Each phase starts only on written approval. Phase 3 (doc 18) starts only once Phase 2 has been reviewed and approved, including the design review and accessibility report that Phase 2 requires.
+Each phase starts only on written approval, and Phase 3 proceeds step by step: each step is reviewed before the next begins. Phase 3 step 2 (the workflow spine) starts once step 1 is approved. The Phase 2 human review items stay open until they are completed and reported.

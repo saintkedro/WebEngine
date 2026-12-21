@@ -1,23 +1,25 @@
 # 09. Customer Journey
 
-**Status:** Proposal. This document covers two audiences: the **business customer** who buys and manages a website, and the **visitor** who uses a customer's website. Both journeys matter commercially.
+**Status:** Approved planning baseline, amended by [ADR-0009](decisions/0009-product-direction-and-delivery-workflow.md) (21 December 2026). This document covers two audiences: the **business customer** (client) who buys and manages a website, and the **visitor** who uses a customer's website. Both journeys matter commercially.
 
-## 1. Business customer journey (purchase to handover)
+**What ADR-0009 changed:** clients no longer create their own account or build a quote and check out in the engine. They discover the offer on the EDS website, request a quote (or talk to EDS), receive an EDS-issued quote and a payment link for their order, and are **invited** to the Website Manager when EDS provisions their business. Custom website clients follow their own journey (section 1.4) through the same engine.
+
+## 1. Business customer journey: launch package (purchase to handover)
 
 ```mermaid
 journey
   title EDS Business Launch customer journey
   section Discover
-    Visit everydaydigital.ng: 5: Customer
+    Visit the EDS website offer page: 5: Customer
     See offer and industry examples: 4: Customer
-    Use the pricing calculator: 4: Customer
+    Browse and preview themes in the showcase: 5: Customer
   section Decide
-    Browse and preview themes: 5: Customer
-    Receive itemised quotation: 4: Customer
+    Request a quote or contact EDS: 4: Customer
+    Receive itemised quotation from EDS: 4: Customer, EDS
   section Purchase
-    Create account: 3: Customer
-    Pay through Paystack: 3: Customer
+    Pay the order through its payment link: 3: Customer
     Receive receipt and confirmation: 5: Customer, EDS
+    Accept invitation to the Website Manager: 4: Customer
   section Onboard
     Enter business information: 4: Customer
     Upload logo and images: 3: Customer
@@ -28,6 +30,7 @@ journey
   section Launch
     Connect or confirm domain: 2: Customer, EDS
     Website published: 5: Customer, EDS
+    Handover checklist and export shown: 4: Customer, EDS
   section Operate
     Update content in Website Manager: 4: Customer
     Receive and handle enquiries: 5: Customer
@@ -38,26 +41,31 @@ journey
 
 | Stage | Customer sees and does | System behaviour | Possible friction | Mitigation |
 |-------|------------------------|------------------|-------------------|------------|
-| Discover | Marketing site with the campaign message, offer description, examples per industry, calculator | Prices read from the pricing service. Anonymous quote session. | Distrust of online-only service. | Real examples, clear inclusions, visible contact options, honest delivery timelines. |
-| Decide | Chooses industry and theme (preview with sample content), toggles add-ons, sees itemised quote | `createQuote` with compatibility checks. Quote valid for a stated period. | Surprise costs. | Totals show due-now, renewals and recurring charges separately, with the renewal price visible before payment. |
-| Purchase | Registers (phone or email), confirms quote, pays via Paystack hosted page | Order with snapshots. Server-initialised transaction. Return page shows "confirming payment" until backend verification. | Payment failures, abandoned payments, slow bank transfers. | Clear retry path, pending state, reconciliation job, email once verified. |
-| Onboard | Guided steps: business details, WhatsApp number, hours, social links, products or services, logo and photos, preferred domain name, tone preferences | Saves progress per step. Validates uploads. Industry-specific questions. Production job moves to `onboarding_in_progress`. | Customers lack images or text. | Allow skip with placeholders. Optional paid professional content service (catalogue product). Draft suggestions from supplied facts only. |
-| Build and review | Status page ("We are building your website"), preview link when ready, approve or request changes | Generation, automated checks, human review if flagged. Customer approves AI-assisted content and key claims. | Waiting without feedback. | Timeline with expected stages and notifications. |
-| Launch | Guided domain step (use a domain EDS registers, or connect an existing domain), clear DNS instructions, live status | DNS checks, SSL status, publication, notification. | DNS is the hardest step for non-technical owners. | Step-by-step wizard, copy buttons, WhatsApp support link, assisted option handled by EDS operators. |
-| Operate | Dashboard, content edit, enquiries, renewals | Entitlement-gated features, publication workflow. | Fear of breaking the site. | Draft and preview before publish, restore previous publication. |
+| Discover | The EDS website's offer page with the campaign message, offer description, examples per industry; the engine's theme showcase | The EDS website reads the offer's price and its renewal and recurring prices from the engine's public price endpoint; no price is typed into the EDS website, and if the call fails it shows "Contact us". When the offer ends, the page shows "offer ended". | Distrust of online-only service. | Real examples, clear inclusions, visible contact options, honest delivery timelines. |
+| Decide | Requests a quote (form on the EDS website, which can tick what they need without showing prices, or WhatsApp or call); chooses industry and theme with EDS; receives an itemised quote. There is no public calculator (ADR-0009) | Quote request becomes a lead in the engine. Staff run `createQuote` with compatibility checks. Quote valid for a stated period. | Surprise costs; slow response to the request. | Totals show due-now, renewals and recurring charges separately, with the renewal price visible before payment. Lead SLA visible to staff. |
+| Purchase | Accepts the quote, pays the order through its payment link (Paystack hosted page) | Order with snapshots. Server-initialised transaction. Return page shows "confirming payment" until backend verification. Verified payment marks the project Funded and starts provisioning. | Payment failures, abandoned payments, slow bank transfers. | Clear retry path, pending state, reconciliation job, email once verified. |
+| Invitation | Receives an email invitation, sets a password or uses a magic link, and lands on a working starter website in the Website Manager | Provisioning created the business, starter website (blueprint and theme) and owner invitation. No public sign-up exists. | Invitation email not received or expired. | Outbox shows whether it was sent; staff can resend; WhatsApp support link. |
+| Onboard | Guided steps: business details, WhatsApp number, hours, social links, products or services, logo and photos, preferred domain name, tone preferences | Saves progress per step. Validates uploads. Industry-specific questions. The project moves to the onboarding stage of its template. | Customers lack images or text. | Allow skip with placeholders. Optional paid professional content service (catalogue product). Draft suggestions from supplied facts only. |
+| Build and review | Project timeline ("We are building your website"), preview link when ready, approve or request changes (a comment is required) | Generation, automated checks, human review if flagged. Customer approves AI-assisted content and key claims. Each approval records who, when and the preview checksum. | Waiting without feedback. | Timeline with expected stages and notifications. |
+| Launch | Guided domain step (use a domain EDS registers, or connect an existing domain), clear DNS instructions, live status, handover checklist | DNS checks, SSL status, publication, notification. Handover checklist: deliverables, export available, domain status, client sign-off. | DNS is the hardest step for non-technical owners. | Step-by-step wizard, copy buttons, WhatsApp support link, assisted option handled by EDS operators. |
+| Operate | Dashboard, content edit, enquiries, renewals, Export my website | Entitlement-gated features, publication workflow. Export is never entitlement-gated (ADR-0009). | Fear of breaking the site. | Draft and preview before publish, restore previous publication. |
 | Renew | Reminder emails at set intervals, renewal quote and payment | Renewal quote respecting price-change notice policy. | Missed renewals, domain expiry. | Multiple reminders, grace policy, clear consequences, domain ownership documentation. |
+| Leave (any time) | Downloads the website and takes the domain | Static bundle export (owner only, audited, expiring link); available for at least 90 days after a lapse and on request after that. Domain transfer per doc 14. | Fear of lock-in. | Export works without EDS; forms fall back to mailto and WhatsApp with a documented form action. |
 
 ### 1.2 Customer states (high level)
+
+*Amended by ADR-0009:* the earlier diagram began `Prospect --> Registered: creates account --> QuoteIssued`. The client now becomes a lead, is quoted by EDS and is invited after payment. These client-facing states are labels over the project's workflow template stages (doc 10).
 
 ```mermaid
 stateDiagram-v2
   [*] --> Prospect
-  Prospect --> Registered: creates account
-  Registered --> QuoteIssued: accepts quote
-  QuoteIssued --> PendingPayment: order created
+  Prospect --> Lead: requests a quote
+  Lead --> QuoteIssued: EDS issues quote
+  QuoteIssued --> PendingPayment: quote accepted, order created
   PendingPayment --> Paid: payment verified
   PendingPayment --> Abandoned: expires
-  Paid --> Onboarding
+  Paid --> Invited: business provisioned, owner invited
+  Invited --> Onboarding: invitation accepted
   Onboarding --> InProduction: content submitted
   InProduction --> AwaitingApproval
   AwaitingApproval --> InProduction: changes requested
@@ -76,6 +84,22 @@ stateDiagram-v2
 2. **Domain handover.** The customer is told in plain language who registered the domain, that they own it (or have documented beneficial control), and how to take it elsewhere (see doc 14).
 3. **First enquiry.** The customer should receive the first enquiry by email and WhatsApp-friendly details, so the site proves its value quickly.
 4. **First edit.** Guided tour of "change a photo" and "update my hours".
+5. **First sign-in.** The invitation leads to a working starter website, never an empty dashboard (ADR-0009).
+
+### 1.4 Custom website client journey (ADR-0009)
+
+Custom websites run through the same engine using the `custom_website` workflow template and, by default, a bespoke Exclusive theme. Bespoke-code websites and apps use the same stages but are delivered to the client's own repository, with a project portal instead of the full Website Manager.
+
+| Stage | Client sees and does | System behaviour |
+|-------|----------------------|------------------|
+| Lead and discovery | Contacts EDS; discovery call | Lead and project created; accountable staff owner assigned |
+| Proposal | Receives a proposal with custom lines and a payment schedule (deposit and milestones) | Quote with custom lines; "engine or code" decision recorded against the checklist (D-51) |
+| Accepted and deposit | Accepts the proposal; pays the deposit through its payment link; is invited to the dashboard | Project Funded only on verified deposit; provisioning creates the business and owner invitation (and a starter website when built on the engine) |
+| Design and design approval | Reviews the design (link or preview) in the dashboard; approves or requests changes | Approval records the exact version; may trigger the next milestone invoice |
+| Build, internal review, client review | Follows the timeline; reviews the staging preview; requests changes | Out-of-scope requests become priced change requests |
+| Launch, delivered, care | Site published (or code delivered to the client's repository); handover checklist; optional care plan | Same publication, export and domain rules as the launch package |
+
+Client-visible labels come from the template, so the client sees plain stages ("Design", "Your review", "Launch") rather than internal states.
 
 ## 2. Visitor journeys (customer's website)
 
@@ -108,7 +132,8 @@ The separate landing page serves one objective: one headline, one offer, proof f
 
 | Persona | Typical day |
 |---------|-------------|
-| Operator | Opens the production queue sorted by SLA and risk. Reviews flagged sites, fixes content issues or requests customer changes, completes domain steps, publishes. |
+| Operator | Opens the project queue sorted by SLA and risk (ADR-0009; was the production queue). Works assigned tasks, reviews flagged sites, fixes content issues or requests customer changes, approves images, completes domain steps, publishes. |
+| Project owner | Accountable for a project: converts leads to quotes, provisions the business, watches stage SLAs, records offline approvals with evidence, runs the handover checklist. |
 | Support agent | Triage tickets, view customer site in read-only mode or time-bound impersonation, answer from templates, escalate. |
 | Administrator | Reviews dashboards, updates themes and prices through approval flow, watches expiring domains and failed payments. |
 
@@ -116,10 +141,10 @@ The separate landing page serves one objective: one headline, one offer, proof f
 
 | Stage | Metric |
 |-------|--------|
-| Discover to Decide | Visitors to calculator starts, calculator completions |
-| Decide to Purchase | Quote to order rate, payment success rate, abandoned payment rate |
+| Discover to Decide | Offer page visitors to quote requests (measured on the EDS website), lead response time |
+| Decide to Purchase | Quote to order rate, payment success rate, abandoned payment rate, invitation acceptance rate |
 | Onboard | Onboarding completion rate, median time to complete, drop-off step |
-| Build and review | Time in each production state, first-pass quality check rate, number of change requests |
+| Build and review | Time in each workflow stage, first-pass quality check rate, number of change requests |
 | Launch | Time from payment to published, domain connection success rate |
 | Operate | Weekly active editors, enquiries per site, publish frequency |
 | Renew | Renewal rate, expiring domain recovery rate |

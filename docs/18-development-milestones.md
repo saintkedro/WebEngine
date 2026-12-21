@@ -1,6 +1,6 @@
 # 18. Development Milestones and Dependencies
 
-**Status:** Proposal. The ten phases are **[Confirmed]** from the master instruction. Durations are **not** estimated here: they depend on team size and composition, which are not known. Instead, each phase has scope, entry and exit criteria, dependencies and an approval gate, and effort sizing is expressed as relative size (S, M, L, XL) to support planning once the team is known.
+**Status:** Approved planning baseline. Phase 1 is complete and Phase 2 is approved (human review items open). Phase 3 is approved and **re-baselined by [ADR-0009](decisions/0009-product-direction-and-delivery-workflow.md)** (21 December 2026): it now delivers the workflow spine, provisioning and the client dashboard, and pulls work forward from Phases 4 and 5 (section 3). The ten phases are **[Confirmed]** from the master instruction. Durations are **not** estimated here: they depend on team size and composition, which are not known. Instead, each phase has scope, entry and exit criteria, dependencies and an approval gate, and effort sizing is expressed as relative size (S, M, L, XL) to support planning once the team is known.
 
 ## 1. Delivery rules (from the master instruction)
 
@@ -18,7 +18,7 @@ The roadmap order (1 to 10) is retained for approvals. Because several phases de
 flowchart LR
   P1[Phase 1 Foundation]
   P2[Phase 2 Themes]
-  P3[Phase 3 Website Manager]
+  P3[Phase 3 Workflow, provisioning and Website Manager]
   P4[Phase 4 Production engine]
   P5[Phase 5 Pricing engine]
   P6[Phase 6 Payments]
@@ -48,7 +48,8 @@ Notes on the dependency choices:
 
 - **Production (4) needs payment verification (6) and the pricing engine (5)** for the real flow. Until then it runs in a clearly labelled prototype mode with manually marked orders (staff action, audited, banner shown).
 - **The Website Manager (3) needs themes (2)** for preview and switching, and needs entitlements (designed in 1, enforced fully when 5 and 6 populate them).
-- **Phase 7 (Admin)** begins earlier in thin slices (the production queue and pricing screens are needed by Phases 4 and 5). The full admin completes in Phase 7.
+- **Phase 7 (Admin)** begins earlier in thin slices (the production queue and pricing screens are needed by Phases 4 and 5). The full admin completes in Phase 7. Under ADR-0009 the first slices arrive in Phase 3: project queue and detail, leads, provisioning, image approval queue and email outbox.
+- **ADR-0009 re-ordering:** the workflow spine and provisioning (originally Phase 4 scope) and proposals with custom lines and payment schedules (originally Phase 5 scope) are pulled into Phase 3, because every later feature hangs off projects. Phase numbers and gates are unchanged.
 - **Phase 8 (Infrastructure)** work such as monitoring, backups and load testing starts in Phase 1 (foundations) and intensifies before the pilot.
 
 ## 3. Phase plans
@@ -75,22 +76,25 @@ Relative size: S (days to a couple of weeks for a small team), M, L, XL. These a
 | Exit | Each launch theme passes the quality gate. Switch tests pass for all pairs within an industry. Performance budget met on throttled mobile profile |
 | Dependencies | Image pipeline decision, font licensing, design capacity |
 | Approval gate | Design review of each theme plus accessibility report |
+| Status (21 Dec 2026) | Built (12 Essential themes, two per industry; see ADR-0007) and approved by the product owner. **Open:** design review of each theme, keyboard and screen-reader review, throttled-device performance run |
 
-### Phase 3: Customer Website Manager (size XL)
+### Phase 3: Client delivery and Website Manager (size XL; re-baselined by ADR-0009)
 
 | Aspect | Detail |
 |--------|--------|
-| Scope | Dashboard, business profile, page and section editing, media library with upload pipeline, catalogue management for each industry, landing page editor, enquiry intake and management with email notifications, draft and publish with snapshots, preview, publication history and restore, support request form, entitlements gating (limits) |
-| Entry | Phases 1 and 2 (renderer and content model) |
-| Exit | A pilot customer persona can build and publish content end to end on a phone. Cross-tenant tests pass. Upload abuse tests pass |
-| Dependencies | Email provider account and domain authentication, storage policies, malware scanning decision |
-| Approval gate | Usability test with real small business owners (recruit before this phase) |
+| Scope (original, retained) | Dashboard, business profile, page and section editing, media library with upload pipeline, catalogue management for each industry, landing page editor, enquiry intake and management with email notifications, draft and publish with snapshots, preview, publication history and restore, support request form, entitlements gating (limits) |
+| Scope added by ADR-0009 | Workflow spine (projects, versioned templates, audited transitions, tasks, assignment, timeline, approvals, change requests, deliverables, handover checklist) with the `launch_package` and `custom_website` templates; provisioning and owner invitations; removal of public sign-up; dashboard modules by project type; website export (static bundle); public price endpoint and lead intake for the EDS website; proposals with custom lines and payment schedules; email outbox; interim image approval |
+| Steps, in order | 1. ADR-0009 and documentation. 2. Workflow spine. 3. Provisioning (business, starter website, owner invitation; public sign-up removed). 4. Dashboard shell (modules, timeline, approvals). 5. Website Manager: editing, publishing (static bundle), restore and export. 6. Enquiries and email notifications. 7. Media library, catalogue and landing pages. 8. Proposals with custom lines and payment schedules. 9. Paystack payment links, once the EDS Paystack account is active (delivered with Phase 6) |
+| Entry | Phases 1 and 2 (renderer and content model). Each step starts after the previous step is reviewed |
+| Exit | A pilot customer persona, invited by EDS, can build and publish content end to end on a phone and download their website. A custom website project can run from lead to delivered through the engine. Cross-tenant tests pass. Upload abuse tests pass. Workflow transition tests prove illegal transitions are rejected in the database |
+| Dependencies | Email provider account and domain authentication (Resend, D-30; outbox until then), storage policies, malware scanning decision (interim staff image approval until then, D-37), `service_role` key for invitations (step 3), EDS website owner for the price endpoint and lead form (D-49, D-50) |
+| Approval gate | Review after each step; usability test with real small business owners at the end (recruit before this phase) |
 
 ### Phase 4: Website production engine (size XL)
 
 | Aspect | Detail |
 |--------|--------|
-| Scope | Onboarding wizard, production job state machine, blueprint expansion and generation, automated quality checks, human review tooling, customer approval step, domain workflow (manual registrar workflow and DNS wizard with hosting API), publication workflow, notifications, optional AI drafting behind approval, operator queue |
+| Scope | Onboarding wizard, production job state machine, blueprint expansion and generation, automated quality checks, human review tooling, customer approval step, domain workflow (manual registrar workflow and DNS wizard with hosting API), publication workflow, notifications, optional AI drafting behind approval, operator queue. *ADR-0009: the state machine (now workflow templates), customer approval step, operator queue and starter-site generation at provisioning move to Phase 3; Phase 4 keeps full generation, automated quality checks, human review tooling, the domain workflow, AI drafting and the throughput rehearsal.* |
 | Entry | Phases 2 and 3. Payment verification (Phase 6) for the real flow, prototype mode before |
 | Exit | An operator can process a batch of test orders to published sites. QA checks catch seeded defects. Domain connection works for apex and www on real test domains |
 | Dependencies | Hosting API token and project setup, registrar decision for manual workflow, content approval policy |
@@ -100,16 +104,16 @@ Relative size: S (days to a couple of weeks for a small team), M, L, XL. These a
 
 | Aspect | Detail |
 |--------|--------|
-| Scope | Pricing and Commercial Settings screens, product and price lifecycle, scheduling, promotions, discounts, taxes and fees configuration, add-on catalogue and entitlement grants, compatibility rules, calculator, quotations with validity, stale-price detection, audit and approvals, price-change notices data model |
+| Scope | Pricing and Commercial Settings screens, product and price lifecycle, scheduling, promotions, discounts, taxes and fees configuration, add-on catalogue and entitlement grants, compatibility rules, calculator, quotations with validity, stale-price detection, audit and approvals, price-change notices data model. *ADR-0009: staff-prepared quotes with custom lines and per-quote payment schedules are pulled into Phase 3 step 8; offer availability windows (offer ended) are configured here. The calculator is a staff quote tool; the EDS website reads the advertised offer through the public price endpoint. There is no public calculator at launch.* |
 | Entry | Phase 1 schema. Business decisions on tax display, quote validity and eligible domain extensions (doc 20) |
-| Exit | Calculator reproduces itemised quotes from admin-configured data. Property-based tests pass. No price constants in code. Flagship price change in admin reflected instantly in new quotes while existing order snapshots remain unchanged |
+| Exit | The staff quote tool reproduces itemised quotes from admin-configured data. Property-based tests pass. No price constants in code. Flagship price change in admin reflected instantly in new quotes while existing order snapshots remain unchanged |
 | Approval gate | Commercial review by EDS finance and product |
 
 ### Phase 6: Payments and subscriptions (size L)
 
 | Aspect | Detail |
 |--------|--------|
-| Scope | Paystack integration (initialise, verify, webhooks, reconciliation), orders and snapshots, receipts and invoices, refunds workflow, entitlement activation and expiry, renewal quoting and payment (invoice-and-link approach first), dunning, manual bank transfer fallback with approvals, test-mode banners |
+| Scope | Paystack integration (initialise, verify, webhooks, reconciliation), orders and snapshots, receipts and invoices, refunds workflow, entitlement activation and expiry, renewal quoting and payment (invoice-and-link approach first), dunning, manual bank transfer fallback with approvals, test-mode banners. *ADR-0009: payment links for staff-issued orders, deposits and milestone invoices; verified payment marks the project Funded and triggers provisioning* |
 | Entry | Phase 5 quotes. Paystack business account and keys (test then live) |
 | Exit | Staged tests for all failure scenarios in doc 15 section 11. Reconciliation verified with a simulated webhook loss |
 | Dependencies | Paystack account activation (KYC lead time), legal and tax decisions for receipts |
@@ -146,7 +150,7 @@ Relative size: S (days to a couple of weeks for a small team), M, L, XL. These a
 
 | Aspect | Detail |
 |--------|--------|
-| Scope | Public campaign, acquisition channels, partnerships, referral programme (with entitlement grants and tracking), operations scaling, performance measurement against the 20,000 target, expansion to additional industries (new blueprints and themes through the existing framework) |
+| Scope | Public campaign (run from the EDS website, ADR-0009), acquisition channels, partnerships, referral programme (with entitlement grants and tracking), operations scaling, performance measurement against the 20,000 target, expansion to additional industries (new blueprints and themes through the existing framework) |
 | Entry | Pilot go decision |
 | Exit | Continuous. Quarterly reviews against targets |
 
@@ -157,7 +161,7 @@ Relative size: S (days to a couple of weeks for a small team), M, L, XL. These a
 | G0: Planning | Docs 01 to 20 | EDS leadership |
 | G1: Foundation | Working foundation, test reports, security notes | EDS product owner and technical lead |
 | G2: Theme system | Theme catalogue, quality reports | Product owner, design lead |
-| G3: Website Manager | Usability findings | Product owner |
+| G3: Client delivery and Website Manager | Step reviews, workflow and export test reports, usability findings | Product owner |
 | G4: Production engine | Throughput rehearsal report | Operations lead |
 | G5: Pricing engine | Commercial scenario tests | Finance, product |
 | G6: Payments | Payment test report | Finance, security |
@@ -169,6 +173,8 @@ Relative size: S (days to a couple of weeks for a small team), M, L, XL. These a
 ## 5. Team and capacity needs (not yet known)
 
 The master instruction defines twelve specialist roles. Actual staffing is unknown. The plan assumes at least: a technical lead, two or more full-stack engineers, a designer for the design system and themes (themes are the largest design workload: 18 initial themes), QA capacity, a product owner with decision authority, and part-time security, DevOps, legal and finance input. **Open decision:** the team composition and whether themes are designed in-house or commissioned.
+
+**[Confirmed, 21 Dec 2026]** EDS currently has one builder, and a team will follow. The workflow therefore assigns work by project owner and task, never by hardcoded person, and new staff roles are added only when a template needs one (ADR-0009, D-55).
 
 ## 6. Critical path and risks to schedule
 
@@ -186,3 +192,12 @@ The master instruction defines twelve specialist roles. Actual staffing is unkno
 2. Create accounts (Supabase, Vercel, repository hosting, email provider test domain) owned by EDS, with MFA, and a secret management approach.
 3. Phase 1 implementation plan with increments of one to two weeks, each ending in a demonstrable, tested change.
 4. Recruit pilot candidates and design reviewers early, since they gate Phases 3 and 9.
+
+### Current next steps (21 December 2026)
+
+1. Review and approve Phase 3 step 1 (ADR-0009 and these documentation updates).
+2. Phase 3 step 2: workflow spine. Doc 04 is revised with the migration in that step.
+3. Before step 3: add the Supabase `service_role` key to the local environment for invitations; decide D-56.
+4. Before steps 5 and 6: resolve D-52 (bundle serving and retention); create the EDS Resend account and verify the sending domain (until then the outbox is used).
+5. Before the EDS website consumes the engine: resolve D-49, D-54 and D-58 (D-50 is answered: static HTML, CSS and JavaScript calling the engine from the browser).
+6. Complete the Phase 2 human review items.

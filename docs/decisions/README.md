@@ -14,3 +14,8 @@ the context, the decision, and its consequences.
 | [0006](0006-phase-1-schema-scope.md) | Phase 1 schema scope and deviations from doc 04 | Accepted |
 | [0007](0007-phase-2-theme-system.md) | Phase 2 theme system: content model, renderer, preview and switching | Accepted |
 | [0008](0008-supabase-connection-and-api-grants.md) | Connecting to Supabase: migration runner, explicit API-role grants, JSON parameters | Accepted |
+| [0009](0009-product-direction-and-delivery-workflow.md) | Product direction and delivery workflow baseline | Accepted |
+
+ADR-0009 is the product and architecture baseline. It amends the surface roles in ADR-0005 and
+adds notes to ADR-0007, and it supersedes parts of planning docs 01, 02, 05, 09, 10, 11, 12, 14,
+18 and 20 (listed in its section 16).

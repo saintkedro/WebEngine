@@ -1,6 +1,6 @@
 # 14. Domain and Hosting Management Proposal
 
-**Status:** Proposal. **[Confirmed]** requirements: one year of eligible domain and hosting in the flagship package; configurable domain options and prices (extensions are not priced equally); customers retain ownership or documented beneficial control; EDS must not hold domains hostage; no invented registrar API capabilities; shared scalable hosting, not a project or database per customer unless justified. **[Confirmed, decision of 20 Dec 2026]** custom domains first, platform subdomains for preview and staging.
+**Status:** Proposal. **[Confirmed]** requirements: one year of eligible domain and hosting in the flagship package; configurable domain options and prices (extensions are not priced equally); customers retain ownership or documented beneficial control; EDS must not hold domains hostage; no invented registrar API capabilities; shared scalable hosting, not a project or database per customer unless justified. **[Confirmed, decision of 20 Dec 2026]** custom domains first, platform subdomains for preview and staging. **[Confirmed, [ADR-0009](decisions/0009-product-direction-and-delivery-workflow.md), 21 Dec 2026]** every publication also produces a downloadable static bundle (website export, section 2.8); export is never entitlement-gated and stays available for at least 90 days after a lapse; live serving is unchanged.
 
 ## 1. Domain management
 
@@ -66,13 +66,14 @@ The adapter interface treats every capability as **optional** (`RegistrarAdapter
 4. Unpaid hosting does not prevent domain release. Hosting suspension and domain ownership are independent.
 5. Domain renewal reminders are sent to the customer directly (not only to EDS), at multiple intervals.
 6. Records of registration and any transfers are retained for dispute resolution.
+7. **[Confirmed, ADR-0009]** The "no hostage" principle extends to the website itself: the owner can download the published site (section 2.8) and use it with the domain elsewhere.
 
 ### 1.6 DNS connection workflow (custom domain)
 
 1. EDS adds the hostname to the hosting project through the API. Response includes verification instructions if the domain is not yet verified.
 2. The Website Manager (or operator) shows a **DNS wizard** with the exact records returned, copy buttons, and a plain-language explanation. Wizard supports "I use my registrar's panel" and "Ask EDS to do it for me" (operator-assisted, needs the customer's explicit authorisation if EDS uses their registrar login; sharing passwords is discouraged, delegated access preferred).
 3. A job polls DNS and the hosting API with exponential backoff (for example every minute at first, then every few hours, up to several days), storing `dns_checks`.
-4. On success: SSL certificate issued by the platform (status read via API), domain moves to `active`, production job continues to publication.
+4. On success: SSL certificate issued by the platform (status read via API), domain moves to `active`, the project continues to publication (ADR-0009; previously "production job").
 5. On failure: specific reason (record missing, wrong value, conflicting existing record, propagation pending) and a suggested fix, plus escalation to operator after a threshold.
 6. Apex versus `www`: both are added, with a canonical redirect (primary host configurable, default to the one the customer uses).
 7. Removal: when a business leaves or a domain is transferred, the hostname is removed from the hosting project and the table row marked, so a domain never serves another tenant's site (see tenant isolation).
@@ -103,7 +104,7 @@ Admin dashboards show an expiry calendar and counts by month. Renewals are quote
 | Question | Answer |
 |----------|--------|
 | Why | Cost, operations and deployment speed. A theme or security fix ships once. See doc 17 for modelled costs. |
-| Alternatives | Per-customer Vercel projects or servers (rejected, cost and fan-out). Static export per customer to object storage plus CDN (viable cost-effective alternative, but loses dynamic features such as booking and ordering and adds a build pipeline per tenant; kept as a possible optimisation for fully static tiers). Multi-region or multi-cell architecture (premature, but the schema keeps the tenant key and a `cell_id` could be introduced later, see 2.5). |
+| Alternatives | Per-customer Vercel projects or servers (rejected, cost and fan-out). Static export per customer to object storage plus CDN (viable cost-effective alternative, but loses dynamic features such as booking and ordering and adds a build pipeline per tenant; kept as a possible optimisation for fully static tiers). *ADR-0009 now requires a static bundle per publication for export (section 2.8), which removes the "build pipeline" cost from this option; whether live traffic is served from bundles remains open (D-52).* Multi-region or multi-cell architecture (premature, but the schema keeps the tenant key and a `cell_id` could be introduced later, see 2.5). |
 | Cost | See doc 17. |
 | Risks | Shared fate: one platform incident affects all sites. Noisy neighbour effects. Mitigation: caching, rate limits per tenant, staged rollouts, status page, clear communication. |
 
@@ -149,3 +150,17 @@ If a single database or project becomes limiting, the schema's tenant key makes 
 ### 2.7 Hosting renewal and suspension
 
 Hosting renews annually through the pricing engine (hosting category). Policy to be decided: reminder schedule, grace period after expiry (site stays online), suspension behaviour (public holding page vs. offline), data retention period after suspension and the process before deletion. **No deletion occurs without notice**, and customers can always export their data and obtain their domain.
+
+**[Confirmed, ADR-0009]** Partly resolves D-17: website export stays available for at least 90 days after a subscription lapses, and on request after that. The rest of the renewal and suspension policy above remains open.
+
+### 2.8 Website export (static bundle)
+
+**[Confirmed, ADR-0009]**
+
+1. Each publication produces an immutable static bundle: HTML pages, theme CSS, approved published media, sitemap, robots file and a manifest with a checksum. No repository is created per client.
+2. The bundle runs without EDS: no scripts, no EDS-hosted assets, system fonts. Forms default to mailto and WhatsApp buttons with a documented, replaceable form `action`.
+3. Only the owner can download it, from the Website Manager or through an expiring staff link at handover. Links are signed and expire; downloads are audited.
+4. Export is never gated by an entitlement: available while active, for at least 90 days after a lapse, and on request after that.
+5. Tests scan every bundle for internal identifiers, tokens and unpublished content.
+6. The theme's CSS and markup in the bundle may be used for that business's own website indefinitely; the licence is not transferable and not resellable (ADR-0009, supersedes the D-16 recommendation on this point).
+7. **[Proposal]** Bundles add storage per publication; retention of older bundles (for example keep the latest and regenerate older ones on demand) is decided with D-52 and modelled in doc 17.

@@ -1,6 +1,6 @@
 # ADR-0005: Host-based routing with the Next.js proxy
 
-**Status:** Accepted (Phase 1)
+**Status:** Accepted (Phase 1). Surface roles amended by [ADR-0009](0009-product-direction-and-delivery-workflow.md): the offer's sales page moves to the EDS website, so the "marketing" surface becomes the engine's public showcase (theme catalogue, sample previews, public price endpoint, lead intake) on a hostname still to be chosen (D-49), and the app host loses public sign-up. The routing mechanism below is unchanged; renaming `EDS_MARKETING_HOST` and `site-marketing` is an implementation detail for Phase 3.
 
 ## Context
 

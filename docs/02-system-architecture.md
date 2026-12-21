@@ -1,6 +1,6 @@
 # 02. System Architecture Document
 
-**Status:** Draft for review. Tags used: **[Confirmed]**, **[Assumption]**, **[Proposal]** (see [01-product-requirements.md](01-product-requirements.md)).
+**Status:** Approved planning baseline, amended by [ADR-0009](decisions/0009-product-direction-and-delivery-workflow.md) (21 December 2026): no public sign-up or checkout surface, sales on the EDS website, projects and workflow templates in place of production jobs, static bundle export. Tags used: **[Confirmed]**, **[Assumption]**, **[Proposal]** (see [01-product-requirements.md](01-product-requirements.md)).
 
 ## 1. Architecture goals
 
@@ -21,7 +21,7 @@ The brief asks us not to adopt the candidate stack blindly. Each element is eval
 
 | Question | Answer |
 |----------|--------|
-| What do we recommend? | Next.js App Router, TypeScript strict mode, React Server Components, a single app that contains marketing, authentication, onboarding, Website Manager, EDS Administration and the tenant site renderer as route groups. |
+| What do we recommend? | Next.js App Router, TypeScript strict mode, React Server Components, a single app that contains marketing, authentication, onboarding, Website Manager, EDS Administration and the tenant site renderer as route groups. *ADR-0009: "marketing" becomes the public theme showcase plus the price and lead endpoints the EDS website uses; "authentication" is sign-in and invitation acceptance (no public sign-up).* |
 | Why is it appropriate? | One codebase and one deployment can serve every tenant site by resolving the request hostname in middleware. Server Components and Server Actions keep business logic on the server. ISR and CDN caching suit mostly-static small-business sites. Type sharing between UI, services and database types reduces defects. |
 | Alternatives considered | Remix or React Router (good server model but a smaller ecosystem for ISR and image tooling). Astro (excellent for static sites, weaker for the authenticated dashboards that make up half of this product). A static site generator that builds one site per tenant (build times and deploy fan-out become the bottleneck at thousands of tenants). Separate frontends for admin, manager and tenant sites (more deployments, duplicated auth and design system). |
 | Cost or requirement | No licence cost. Requires engineers experienced with the App Router caching model. |
@@ -61,7 +61,7 @@ The brief asks us not to adopt the candidate stack blindly. Each element is eval
 
 | Question | Answer |
 |----------|--------|
-| What do we recommend? | A provider behind an `EmailSender` interface. Resend is the working candidate for the pilot. |
+| What do we recommend? | A provider behind an `EmailSender` interface. **[Confirmed, ADR-0009]** Resend is the provider (D-30). Until the EDS-owned account and verified sending domain exist, messages go to a visible outbox marked "not sent". |
 | Why? | Simple API, adequate deliverability controls, predictable pricing. |
 | Alternatives | Postmark (strong deliverability reputation), SendGrid, Amazon SES (lowest unit cost, more setup). |
 | Cost | Resend published plans: Free 3,000 emails per month (100 per day); Pro $20 per month for 50,000 or $35 for 100,000; Scale $90 for 100,000 up to $1,150 for 2,500,000; overage $0.90 per 1,000 on Pro. Source: [resend.com/pricing](https://resend.com/pricing). |
@@ -70,6 +70,8 @@ The brief asks us not to adopt the candidate stack blindly. Each element is eval
 ### 2.6 Image storage and delivery
 
 **[Proposal]** Phase it. Pilot: upload to Supabase Storage in tenant-prefixed paths, process on upload (resize, strip metadata, convert to modern formats), serve through the Next.js image pipeline and the CDN. Revisit at 1,000 tenants: compare Supabase image transformations (pricing includes 100 images transformed then $5 per 1,000 on Pro), Vercel image optimisation charges, and a dedicated image CDN such as Cloudinary or Cloudflare Images. Pre-generating a fixed set of sizes at upload is preferred over on-demand transformation because it makes cost predictable.
+
+**[Confirmed, ADR-0009]** Until a malware scanning tool is chosen (D-37), an EDS staff member approves each uploaded image before it can appear in a publication or an export. Uploads are limited to JPEG, PNG and WebP, size-limited, content-checked, and originals stay private.
 
 ### 2.7 Background jobs
 
@@ -86,9 +88,9 @@ The brief asks us not to adopt the candidate stack blindly. Each element is eval
 ```mermaid
 flowchart TB
   subgraph clients [Clients]
-    Marketing[EDS marketing site]
-    Onboard[Onboarding and checkout]
-    WManager[Website Manager]
+    EDSWebsite[EDS website, offer page, external]
+    Showcase[Public theme showcase]
+    WManager[Website Manager and project portal]
     EDSAdmin[EDS Administration]
     TenantSite[Customer public websites]
   end
@@ -105,7 +107,7 @@ flowchart TB
     Publish[PublicationService]
     Domains[DomainService]
     Orders[OrderService]
-    Production[ProductionService]
+    Production[WorkflowService]
   end
 
   subgraph jobs [Background jobs]
@@ -127,8 +129,8 @@ flowchart TB
     Monitor[Error tracking and uptime]
   end
 
-  Marketing --> AppRouter
-  Onboard --> AppRouter
+  EDSWebsite -- price endpoint and lead intake --> AppRouter
+  Showcase --> AppRouter
   WManager --> AppRouter
   EDSAdmin --> AppRouter
   TenantSite --> MW --> AppRouter
@@ -154,12 +156,15 @@ flowchart TB
   API --> Monitor
 ```
 
+**[Confirmed, ADR-0009]** The offer's sales page is on the EDS website, outside this application. The engine exposes a public, cached, read-only price endpoint for the advertised offer only (price, renewal and recurring prices, availability and read time; never more than `public_price_list` exposes; selection mechanism D-58) and a lead intake endpoint. The EDS website is static HTML, CSS and JavaScript and calls both from the browser, so the engine allows cross-origin requests from its origins only; that check is not authentication, so lead intake is also rate-limited, uses a honeypot and validates on the server (D-54). If a call fails the site shows "Contact us", never a typed price. There is no public sign-up, public calculator or browser checkout surface. Production work is organised as projects running versioned workflow templates (WorkflowService, section 5).
+
 ## 4. Request routing and surfaces
 
 | Hostname | Purpose | Notes |
 |----------|---------|-------|
-| `everydaydigital.ng` | Marketing, pricing calculator, theme gallery, checkout entry | Public and heavily cached. |
-| `app.everydaydigital.ng` | Authentication, onboarding, EDS Website Manager | Session required. |
+| `everydaydigital.ng` | ~~Marketing, pricing calculator, theme gallery, checkout entry~~ The **EDS website**, including the offer's sales page and quote request form. Not served by this application (ADR-0009). | Reads prices from the engine's price endpoint; posts quote requests to lead intake. |
+| Engine public host (name open, D-49) | Public theme showcase and sample previews, public price endpoint, lead intake | Public and heavily cached (lead intake is not cached; rate-limited and origin-checked). |
+| `app.everydaydigital.ng` | Sign-in, invitation acceptance, onboarding, EDS Website Manager and project portal | Session required. No public sign-up (ADR-0009). |
 | `admin.everydaydigital.ng` | EDS Administration | Staff only, stricter session lifetime, optional IP allow-listing or MFA requirement (proposal). |
 | `preview.everydaydigital.ng/{token}` or a wildcard such as `*.preview.everydaydigital.ng` | Draft and staging previews | Signed, expiring, no indexing (`noindex`). Wildcard needs a Vercel wildcard domain configuration to verify. |
 | Customer domains (apex and `www`) | Published tenant websites | Resolved by `domains` table lookup. |
@@ -210,8 +215,9 @@ These are modules in a modular monolith, not separate deployments. Each has a ty
 | OrderService | Orders, line item snapshots, payment state machine, receipts, refunds | `orders`, `order_line_items`, `payments`, `payment_events`, `refunds`, `invoices` |
 | ThemeService | Catalogue, versions, compatibility, switch plans | `themes`, `theme_versions`, `theme_compatibility`, `theme_purchases` |
 | ContentService | Pages, sections, products, media, validation | `website_pages`, `page_sections`, `catalog_items`, `media_assets` |
-| PublicationService | Draft to published snapshots, rollback, cache invalidation | `publications`, `publication_pages` |
-| ProductionService | Production jobs, quality checks, review tasks | `production_jobs`, `production_events`, `qa_results`, `review_tasks` |
+| PublicationService | Draft to published snapshots, rollback, cache invalidation, static bundle per publication and owner export (ADR-0009) | `publications`, `publication_pages`, export records (doc 04, Phase 3) |
+| WorkflowService (was ProductionService, ADR-0009) | Leads, projects, versioned workflow templates, audited transitions, tasks and assignment, approvals, change requests, deliverables, handover checklist, quality checks, review tasks | Defined in doc 04 during Phase 3 step 2; replaces `production_jobs` and `production_events`; keeps `qa_results`, `review_tasks` |
+| ProvisioningService (ADR-0009) | Creating a project from a template: business, starter website from blueprint and theme, owner invitation, order and entitlements | Writes through IdentityService, ContentService, OrderService and EntitlementService interfaces; owns no tables |
 | DomainService | Domain records, DNS checks, SSL status, renewal reminders | `domains`, `domain_events`, `dns_checks` |
 | EnquiryService | Public form intake, spam controls, status workflow | `enquiries`, `enquiry_events` |
 | SupportService | Tickets and assignment | `support_tickets`, `support_messages` |
@@ -224,27 +230,33 @@ Rules between services:
 1. Only PricingService reads `price_records`. Other modules call it. A lint rule and a code search check in CI will reject currency literals outside seed data and tests.
 2. Only EntitlementService decides feature access. Server Actions call `entitlements.require(businessId, 'max_pages')` style checks.
 3. OrderService is the only caller that writes entitlements after payment verification.
+4. Only WorkflowService changes a project's state, and the database rejects transitions the project's template version does not allow (ADR-0009). Guards such as "payment verified" read OrderService state; they never trust the browser.
 
 ## 6. Data flow summaries
 
-### 6.1 Checkout and provisioning
+### 6.1 Quote, payment and provisioning
+
+*Amended by ADR-0009.* The earlier flow started with a customer building a quote in the browser on the EDS marketing host. Quotes are now prepared by EDS staff, from a lead or a conversation, and the client pays a specific order through a payment link. Server-side pricing, snapshots and payment verification are unchanged.
 
 ```mermaid
 sequenceDiagram
-  participant C as Customer browser
-  participant S as Server action
+  participant E as EDS website
+  participant L as Lead intake
+  participant St as EDS staff (Admin)
   participant P as PricingService
   participant O as OrderService
+  participant C as Client browser
   participant G as Paystack
   participant W as Webhook handler
   participant J as Job queue
 
-  C->>S: Selections and quantities
-  S->>P: createQuote
-  P-->>C: Itemised quote with expiry
-  C->>S: Confirm quote id
-  S->>P: revalidate and freeze
-  S->>O: createOrder with snapshots
+  E->>L: Quote request (allow-listed origin, rate-limited)
+  L-->>St: Lead in project queue
+  St->>P: createQuote (catalogue lines, custom lines, payment schedule)
+  P-->>St: Itemised quote with expiry
+  St->>O: createOrder with snapshots (after client accepts)
+  O-->>C: Payment link for this order
+  C->>O: Open link
   O->>G: Initialize transaction (server amount)
   G-->>C: Hosted checkout
   C->>G: Pays
@@ -252,8 +264,10 @@ sequenceDiagram
   W->>G: Verify transaction by reference
   W->>O: Mark paid if amount and currency match
   O->>J: Enqueue provisioning
-  J->>J: Grant entitlements, start production job, send receipt
+  J->>J: Grant entitlements, mark project Funded, provision business, starter website and owner invitation, send receipt
 ```
+
+Before Phase 6, a staff member may mark an order paid only in a labelled prototype mode with an audit entry (section 10), and provisioning is triggered by staff. What "payment link" means precisely is open (D-53).
 
 ### 6.2 Publication
 
@@ -268,7 +282,16 @@ flowchart LR
   Snapshot --> Activate[Activate snapshot for website]
   Activate --> Invalidate[Invalidate cache tags]
   Invalidate --> Notify[Notify customer]
+  Snapshot --> Bundle[Static bundle for export]
 ```
+
+### 6.3 Website export (ADR-0009)
+
+1. Each publication also produces an immutable **static bundle**: HTML pages, theme CSS, approved published media, sitemap, robots file and a manifest with a checksum. It contains no scripts and no EDS-hosted assets, and forms default to mailto and WhatsApp with a documented, replaceable form `action`.
+2. The owner requests **Export my website** in the Website Manager, or staff issue an expiring download link at handover. Links are signed and short-lived; every export is audited; only the owner role can export.
+3. Export is never gated by an entitlement: available while active, for at least 90 days after a subscription lapses, and on request after that.
+4. Tests scan every bundle for internal identifiers, tokens and unpublished content.
+5. Live serving continues from the published snapshot (section 4). Serving live traffic from the bundle is an option to evaluate (D-52).
 
 ## 7. Scalability design
 
@@ -304,6 +327,8 @@ Secrets live in environment variables managed by the hosting platform. `.env*` f
 
 **[Confirmed]** No fake payment success, domain registration or hosting status will be presented as production behaviour. Any stub (for example a manual registrar workflow or a Paystack test-mode flow) must be labelled in code, in UI (visible "Prototype" banner for staff), and in the release notes.
 
+Under ADR-0009 this covers two interim behaviours explicitly: a staff "mark order paid" action before Paystack is live (labelled, audited, never shown to the client as a real payment), and the email outbox before the Resend account exists (messages shown as "not sent", never reported as delivered).
+
 ## 11. Open architecture questions
 
-Tracked in [20-open-decisions.md](20-open-decisions.md): job runner, email provider, image pipeline, Supabase region, point-in-time recovery plan, Vercel Flat Rate CDN tier, wildcard preview domain approach, analytics tooling.
+Tracked in [20-open-decisions.md](20-open-decisions.md): job runner, image pipeline, Supabase region, point-in-time recovery plan, Vercel Flat Rate CDN tier, wildcard preview domain approach, analytics tooling. The email provider is decided (Resend, ADR-0009). Raised by ADR-0009: engine public hostname (D-49), EDS website platform (D-50), live serving from bundles (D-52), payment link design (D-53), lead intake protection (D-54).

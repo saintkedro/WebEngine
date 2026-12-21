@@ -1,6 +1,6 @@
 # 10. Website Production Workflow
 
-**Status:** Proposal. The 15-step workflow is **[Confirmed]** from the master instruction. The state machine, quality checks and throughput design are proposals.
+**Status:** Approved planning baseline, amended by [ADR-0009](decisions/0009-product-direction-and-delivery-workflow.md) (21 December 2026). The 15-step workflow is **[Confirmed]** from the master instruction. **[Confirmed, ADR-0009]** Production is organised as **projects running versioned workflow templates**; the 15 steps are the launch package template. State keys, quality checks and throughput design remain proposals; template keys are fixed in Phase 3 step 2.
 
 ## 1. Principles
 
@@ -8,17 +8,58 @@
 2. Automation does the repeatable work. Humans handle exceptions, risk and domain assistance.
 3. Nothing is invented. Generated copy uses only facts the customer supplied, and customers approve important generated content before publication.
 4. Every transition is explicit, logged and reversible where possible.
+5. **One workflow model for all EDS work (ADR-0009).** The launch package, custom websites and later apps run through the same engine, so the workflow outlives any single offer.
 
-## 2. State machine
+## 1a. Workflow model (ADR-0009)
+
+| Concept | Meaning |
+|---------|---------|
+| Offer | What is sold and its price rules, in the pricing engine (doc 08) |
+| Workflow template | Versioned data: stages, allowed transitions, guards (for example "payment verified"), human or automated step, required staff capability, client-visible label, optional SLA |
+| Project | One engagement for one business running one pinned template version, with an accountable staff owner, tasks, milestones, approvals, change requests, deliverables and a timeline |
+
+Every template refines one shared lifecycle spine:
+
+```mermaid
+flowchart LR
+  Lead --> Qualified --> Quoted --> Accepted --> Funded --> Discovery[Discovery or onboarding]
+  Discovery --> InProduction[In production] --> InternalReview[Internal review] --> ClientApproval[Client approval]
+  ClientApproval -- changes requested --> InProduction
+  ClientApproval --> Handover --> Delivered --> Care --> Closed
+```
+
+Rules:
+
+1. Legal transitions are enforced **in the database** for the project's template version; every transition is audited with actor, reason and time. Replaces "enforced in one function" for production jobs.
+2. **Funded gate:** no production stage starts before a verified payment or deposit (server-side verification, doc 15). Before Phase 6 a staff member may mark an order paid only in labelled prototype mode, audited.
+3. **Approvals** record who, when and exactly which version (preview checksum or design link). "Request changes" needs a comment. Staff may record an offline approval only with a reason and evidence; it is marked "recorded by staff".
+4. **Change requests** for out-of-scope work are priced and approved by the client before work starts.
+5. **Handover** is a checklist: deliverables, export available, domain status, client sign-off.
+6. Every project has **one accountable staff owner**; tasks are assignable; no person is hardcoded into a template. Steps declare a required capability, not a named person.
+7. Internal stages map to **client-visible labels** defined in the template.
+8. The kernel does not grow into a project management, CRM or accounting suite.
+
+Templates at Phase 3:
+
+| Template | Use | Notes |
+|----------|-----|-------|
+| `launch_package` | Business Launch Package | Section 2. Mostly automated; staff handle exceptions |
+| `custom_website` | Custom websites, on the engine by default with a bespoke Exclusive theme | Section 2a |
+| Later: `web_app`, `care_plan` | Bespoke code and ongoing care | Added as data when needed |
+
+## 2. Launch package template
+
+*Amended by ADR-0009:* the template starts from a lead and an EDS-issued quote instead of customer registration and self-selected package, and provisioning (business, starter website, owner invitation) follows verified payment. Keys below are indicative; doc 04 and the migration fix them in Phase 3 step 2.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> registered
-  registered --> package_selected
-  package_selected --> payment_pending
+  [*] --> lead
+  lead --> quoted: EDS issues quote
+  quoted --> payment_pending: quote accepted, order created
   payment_pending --> payment_verified: verified by backend only
   payment_pending --> cancelled: expired or abandoned
-  payment_verified --> onboarding_in_progress
+  payment_verified --> provisioned: business, starter website, owner invitation
+  provisioned --> onboarding_in_progress: invitation accepted
   onboarding_in_progress --> content_submitted: required fields complete
   content_submitted --> theme_selected
   theme_selected --> generation_queued
@@ -33,23 +74,25 @@ stateDiagram-v2
   awaiting_customer_approval --> awaiting_domain: approved
   awaiting_domain --> domain_verified
   domain_verified --> published
-  published --> handover_complete
-  handover_complete --> [*]
+  published --> handover_complete: handover checklist complete
+  handover_complete --> care
+  care --> [*]
 ```
 
 Notes:
 
-- `awaiting_customer_approval` is an additional gate required by the rule that customers approve important generated content. It is a dedicated value in the `production_state` enum in [04-database-schema.md](04-database-schema.md) and sits between the 15 confirmed steps (after quality checks, before domain configuration).
+- `awaiting_customer_approval` is an additional gate required by the rule that customers approve important generated content. It sits between the 15 confirmed steps (after quality checks, before domain configuration). Doc 04 currently models it as a `production_state` enum value; under ADR-0009 it becomes a stage of the template, defined in Phase 3 step 2.
 - `theme_selected` can occur at quote time (the quote already includes a theme). The state remains explicit so onboarding can change it.
-- Legal transitions are enforced in one function. Illegal transitions are rejected and logged.
-- A job can be paused (`on_hold` flag with reason, for example waiting on customer for more than a set time) without changing state.
+- Legal transitions are enforced in the database for the pinned template version (ADR-0009). Illegal transitions are rejected and logged.
+- A project can be paused (`on_hold` flag with reason, for example waiting on customer for more than a set time) without changing state.
+- Spine mapping: `lead` is Lead; `quoted` is Quoted; `payment_verified` is Funded; `provisioned` to `content_submitted` is onboarding; `theme_selected` to `generated` is In production; `auto_qa` and `human_review` are Internal review; `awaiting_customer_approval` is Client approval; `awaiting_domain` to `handover_complete` is Handover then Delivered; `care` covers hosting and renewals.
 
 ## 3. The 15 steps mapped
 
 | # | Step ([Confirmed]) | State(s) | Actor | Automation | Output |
 |---|--------------------|----------|-------|------------|--------|
-| 1 | Customer registration | `registered` | Customer | Account, business record | Business and user |
-| 2 | Package selection | `package_selected` | Customer | Quote engine | Quote |
+| 1 | Customer registration | `provisioned`, then invitation accepted (ADR-0009: was `registered`) | EDS staff or system, then customer | Provisioning creates the business, starter website and owner invitation; the owner accepts | Business, starter website and user |
+| 2 | Package selection | `lead` to `quoted` (ADR-0009: was `package_selected`) | Customer with EDS staff | Lead intake from the EDS website; staff create the quote with the quote engine | Quote |
 | 3 | Business onboarding | `onboarding_in_progress` | Customer | Guided forms, validation | Business profile |
 | 4 | Business information collection | same | Customer | Industry-specific form schema | Structured data |
 | 5 | Content and image submission | `content_submitted` | Customer | Upload validation, image processing | Media assets, text |
@@ -62,9 +105,39 @@ Notes:
 | 12 | Domain configuration | `awaiting_domain` to `domain_verified` | Customer, operator | DNS polling, Vercel verification | Active domain |
 | 13 | Website publication | `published` | System, operator | Snapshot, activation, cache invalidation | Live site |
 | 14 | Customer notification | `published` | System | Email and in-app | Notification |
-| 15 | Customer handover | `handover_complete` | System, support | Guided tour, documentation, ownership statement | Closed job |
+| 15 | Customer handover | `handover_complete` | System, support | Guided tour, documentation, ownership statement, handover checklist (deliverables, export available, domain status, sign-off) | Delivered project, moves to care |
 
-The order of steps 6 and 3 to 5 is flexible: customers can start onboarding before payment is verified if EDS chooses to allow it, but **generation and publication never start before payment verification** (**[Proposal]** rule enforced in `transition()`).
+Under ADR-0009, step 1 (account creation through invitation) normally follows payment verification (step 6), because automatic provisioning runs on the Funded gate. The earlier text allowed onboarding (steps 3 to 5) to start before payment if EDS chose; whether staff may provision early for that purpose is open (D-56). **Generation and publication never start before payment verification**; this is now the Funded gate, **[Confirmed, ADR-0009]** and enforced in the database transition rules.
+
+## 2a. Custom website template (ADR-0009)
+
+EDS's current process for custom websites, run on the engine:
+
+```mermaid
+stateDiagram-v2
+  [*] --> lead
+  lead --> discovery: discovery call
+  discovery --> proposal: proposal with custom lines and payment schedule
+  proposal --> accepted: client accepts
+  accepted --> deposit_paid: deposit verified by backend only
+  deposit_paid --> design
+  design --> design_approval
+  design_approval --> design: changes requested
+  design_approval --> build: approved, may trigger milestone invoice
+  build --> internal_review
+  internal_review --> build: issues found
+  internal_review --> client_review
+  client_review --> build: changes requested
+  client_review --> launch: approved
+  launch --> delivered: handover checklist complete
+  delivered --> care
+  care --> [*]
+```
+
+- By default the site is built on the engine with a **bespoke Exclusive theme** (doc 07) and new versioned section types where needed; the client gets the full Website Manager.
+- At `proposal`, the project records the **"engine or code" decision** against a written checklist (contents open, D-51). A bespoke-code project uses the same stages, delivers code to the client's own repository and gets a project portal.
+- Out-of-scope requests at any review become priced change requests.
+- Keys are indicative and fixed in Phase 3 step 2.
 
 ## 4. Website generation (configuration, not coding)
 
@@ -102,7 +175,7 @@ flowchart TB
 | `claims_review` | Flags unsupported claims language (awards, "best", "certified", statistics) not marked as customer-supplied | Flag for human review |
 | `ai_approval` | All AI-generated content is customer approved | Fail |
 | `images_quality` | Minimum resolution, ratio, file size, alt text present | Warn or fail by severity |
-| `image_safety` | Upload scan result clean (virus scan and content policy checks, tooling to be chosen) | Fail |
+| `image_safety` | Upload scan result clean (virus scan and content policy checks, tooling to be chosen). **Until a scanner is chosen (D-37), every image must be approved by EDS staff (ADR-0009)** | Fail |
 | `broken_links` | Internal links, WhatsApp link format, social URLs reachable where checkable | Warn or fail |
 | `seo_basics` | Unique title and description per page, heading structure, alt text, sitemap, robots | Warn |
 | `accessibility_smoke` | Automated checks (contrast, labels, landmarks, tab order basics) | Fail on critical |
@@ -134,25 +207,26 @@ A review task shows a compact checklist, the preview, the QA report and the diff
 
 1. At `awaiting_domain`, the system selects a path based on the customer's choice (EDS-registered domain, customer-supplied domain). Details and constraints are in [14-domain-hosting.md](14-domain-hosting.md).
 2. The domain is added to the hosting project, DNS instructions are shown and checked repeatedly (backoff polling), SSL status is tracked.
-3. When the domain is `active`, `createPublication` takes an immutable snapshot, `activatePublication` switches the pointer and invalidates the cache, and the customer is notified.
+3. When the domain is `active`, `createPublication` takes an immutable snapshot, `activatePublication` switches the pointer and invalidates the cache, and the customer is notified. Each publication also produces a static bundle that the owner can download (Export my website, ADR-0009; doc 02 section 6.3).
 4. If domain setup is delayed, the site can be shared via a **preview URL** (noindex, expiring) so the customer can review, but it is not "published" and not counted toward the published target until the real domain serves it (**[Proposal]**, to be confirmed as the definition of "published" for the 20,000 target).
 
 ## 8. Throughput and capacity design
 
 | Concern | Design |
 |---------|--------|
-| Parallelism | Job runner processes many production jobs concurrently. Each step is idempotent so retries are safe. |
+| Parallelism | Job runner processes automated steps of many projects concurrently. Each step is idempotent so retries are safe. |
+| Assignment | Each project has an accountable staff owner; tasks are assigned by capability. Works for one builder today and a team later (ADR-0009). |
 | Operator efficiency | Queue sorted by SLA and risk, bulk actions for common issues, canned messages, keyboard-friendly review UI. |
 | Exception handling | Dead-letter list for failed jobs with reason and one-click retry. |
-| SLAs | Configurable target duration per state. Breaches raise alerts and surface in dashboards. SLA values are decided after pilot. |
+| SLAs | Configurable target duration per template stage and task. Breaches raise alerts and surface in dashboards. SLA values are decided after pilot. |
 | Surge handling | Campaign launches may generate many orders in a short time. Generation and image processing are queued with concurrency limits so downstream services (database, image processing, email) are not overloaded. |
 | Capacity planning | Operator workload model: orders per day times review rate times minutes per review (see doc 17 for staffing assumptions). Review rate is the lever, and it is reduced by better onboarding forms and clearer templates. |
 | Data fixes | Operators fix data through the same validated content services as customers, never by direct database edits. |
 
 ## 9. Observability for production
 
-- Per-state counts, age and SLA breaches on the admin dashboard.
-- Conversion funnel from payment to published.
+- Per-stage counts by template, age and SLA breaches on the admin dashboard.
+- Conversion funnel from lead to paid to published.
 - Auto QA failure reasons ranked, to guide improvements to onboarding forms.
 - Alerting on queue depth, failure rates and webhook delays.
 
@@ -161,6 +235,8 @@ A review task shows a compact checklist, the preview, the QA report and the diff
 | Event | Channel | Content |
 |-------|---------|---------|
 | Payment verified | Email and in-app | Receipt, next steps |
+| Business provisioned | Email | Owner invitation to the Website Manager (ADR-0009) |
+| Approval requested | Email and in-app | What to review (version link) and how to approve or request changes |
 | Onboarding incomplete after X days | Email | Reminder with direct link |
 | Preview ready | Email and in-app | Preview link and approval request |
 | Changes requested | Email | Specific items to fix |
@@ -169,3 +245,5 @@ A review task shows a compact checklist, the preview, the QA report and the diff
 | Failure requiring EDS action | Internal alert | Operator queue item |
 
 Reminder intervals and SLA statements are configuration, not code, and must not promise delivery times before the pilot measures them.
+
+Emails go through the `EmailSender` interface with Resend as provider (D-30). Until the EDS-owned Resend account exists, messages land in a visible outbox marked "not sent" (ADR-0009).

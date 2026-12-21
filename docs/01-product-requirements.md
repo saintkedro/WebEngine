@@ -2,8 +2,8 @@
 
 **Product:** EDS Business Launch Engine
 **Owner:** Everyday Digital Services (EDS), everydaydigital.ng
-**Status:** Draft for review (Phase 1 planning, no implementation started)
-**Last updated:** 20 December 2026
+**Status:** Approved planning baseline, amended by [ADR-0009](decisions/0009-product-direction-and-delivery-workflow.md)
+**Last updated:** 21 December 2026 (product direction and delivery workflow, ADR-0009)
 
 ## How to read this document
 
@@ -21,6 +21,8 @@ Anything that cannot be known yet is listed in [20-open-decisions.md](20-open-de
 
 **[Confirmed]** The EDS Business Launch Engine is an internal website production and customer management engine, with customer-facing self-service capabilities. It exists so that EDS can help small businesses establish a professional online presence at volume.
 
+**[Confirmed, ADR-0009]** EDS is a web development company, and the engine is its production and delivery system for all client work. Clients receive a **working website plus the EDS Website Manager** as the deliverable. The customer-facing capability is the Website Manager (and, for bespoke-code projects, a project portal); there is **no public self-service sign-up or checkout**. The Business Launch Package is the first offer and is **time-limited**; custom website and app work is priced differently and runs through the same workflow, so the engine outlives the offer.
+
 **[Confirmed]** 2027 target: 20,000 businesses with published websites.
 
 **[Confirmed]** Core positioning: "Every business deserves a professional online presence." Proposed campaign message: "Your Business. Your Website. Your Digital Future."
@@ -33,7 +35,8 @@ The practical consequences of that boundary, which every later design decision m
 
 | In scope | Out of scope |
 |----------|--------------|
-| Customers sign up, buy a package, and manage content inside EDS-defined structures | Free-form drag-and-drop page builders |
+| Clients buy an offer from EDS (through the EDS website or a quote), are invited to the Website Manager when EDS provisions their business, and manage content inside EDS-defined structures. *Amended by ADR-0009; previously "Customers sign up, buy a package".* | Free-form drag-and-drop page builders; public self-service sign-up |
+| Clients can download their published website and use it without EDS (ADR-0009) | Locking clients in against their will |
 | Customers pick from the EDS theme catalogue | Customers uploading arbitrary themes or code |
 | Customers change approved colours, fonts, logo, imagery, section visibility | Unrestricted CSS, HTML or script injection |
 | EDS-reviewed integrations (WhatsApp, social links, later payments/booking) | Third-party plugin marketplaces |
@@ -45,9 +48,12 @@ The practical consequences of that boundary, which every later design decision m
 
 | Persona | Description | Primary needs |
 |---------|-------------|----------------|
-| Business owner | Small business owner with limited technical knowledge, usually on a phone. | Get online fast, edit text and photos, see enquiries, understand renewals. |
+| Prospect | Business that requested a quote on the EDS website or contacted EDS. Has no account (ADR-0009). | A clear price, a quote, a fast start. |
+| Business owner | Small business owner with limited technical knowledge, usually on a phone. Invited by EDS when the business is provisioned (ADR-0009). | Get online fast, edit text and photos, see enquiries, approve work, understand renewals, take their website with them if they leave. |
+| Custom project client | Business owner on a custom website or app project (ADR-0009). | Follow progress, approve designs and builds, request changes, pay milestones, then manage the delivered site. |
 | Business staff | Employee invited by the owner (needs the Multiple staff accounts add-on beyond the owner login). | Limited editing and enquiry handling. |
-| EDS operator | EDS production staff. | Process orders at volume, run quality checks, assist with domains, publish. |
+| EDS operator | EDS production staff. One builder today; a team later (ADR-0009). | Process projects at volume, run quality checks, assist with domains, publish. |
+| Project owner | The EDS staff member accountable for a project (ADR-0009). Any staff member can hold this responsibility. | Know what is waiting, on whom, and for how long. |
 | EDS support agent | EDS customer support. | Resolve tickets, view (not edit) customer sites, see order status. |
 | EDS administrator | Commercial and platform owner. | Pricing, themes, add-ons, reporting, staff access, policy. |
 | EDS super administrator | Highest privilege. | Role management, price approvals, security settings. |
@@ -61,6 +67,8 @@ The practical consequences of that boundary, which every later design decision m
 ### 3.1 Flagship offer
 
 **[Confirmed]** EDS Business Launch Package, initial commercial baseline price of ₦47,500. The price is seed data only. It must be stored in the central pricing engine and never hardcoded (see section 4.2 and [08-pricing-engine.md](08-pricing-engine.md)).
+
+**[Confirmed, ADR-0009]** The package is a time-limited offer. Its availability is controlled in the pricing engine (product status and price windows); when it ends, the EDS website shows the offer as ended without a code change, and existing clients keep their entitlements and renewals (D-14). Custom work is quoted separately (section 3.2, "custom design and development").
 
 The package contains:
 
@@ -104,8 +112,8 @@ Requirement IDs are stable so that milestones, tests and risks can reference the
 | FR-PLAT-01 | Thousands of independent business tenants share one platform with strict isolation. | Confirmed |
 | FR-PLAT-02 | Role-based access control for customers and EDS staff, enforced server-side. | Confirmed |
 | FR-PLAT-03 | Audit log for sensitive actions (pricing, publication, impersonation, refunds, role changes). | Confirmed |
-| FR-PLAT-04 | One shared design system for the public marketing site, customer dashboard and EDS administration. | Confirmed |
-| FR-PLAT-05 | Customer data export and deletion workflows. | Confirmed |
+| FR-PLAT-04 | One shared design system for the public marketing site, customer dashboard and EDS administration. *ADR-0009 moves the offer's sales page to the EDS website; the engine's public showcase, dashboard and administration keep the shared design system. Whether the EDS website adopts it is open (D-50).* | Confirmed (scope amended) |
+| FR-PLAT-05 | Customer data export and deletion workflows. Includes downloading the published website (FR-OWN). | Confirmed |
 
 ### 4.2 Central pricing and commercial rules (FR-PRC)
 
@@ -116,7 +124,7 @@ Requirement IDs are stable so that milestones, tests and risks can reference the
 | FR-PRC-01 | No commercial price is hardcoded in frontend, backend logic, templates, checkout or modules. |
 | FR-PRC-02 | Administrators manage products, services, prices, promotions, discounts, taxes, fees, billing intervals, currencies and scheduled changes in "Pricing & Commercial Settings", without a code change. |
 | FR-PRC-03 | Product definitions are separate from price records. Price records are versioned with effective and expiry dates, publication status, creator and updater. |
-| FR-PRC-04 | The calculator retrieves active prices from the pricing service and returns an itemised quotation (one-time, recurring, renewal, discounts, charges, total). |
+| FR-PRC-04 | The calculator retrieves active prices from the pricing service and returns an itemised quotation (one-time, recurring, renewal, discounts, charges, total). *ADR-0009: the calculator is a staff quote tool in EDS Admin; there is no public calculator or anonymous quote at launch.* |
 | FR-PRC-05 | The backend recomputes every quote and order. Browser-submitted prices are never trusted. |
 | FR-PRC-06 | Confirmed orders keep immutable price snapshots. Later price changes never alter existing orders. |
 | FR-PRC-07 | Subscription price changes follow defined notice and consent policies. |
@@ -156,6 +164,9 @@ Initial industries (**[Confirmed]**): Retail and Fashion; Restaurants and Food; 
 | FR-MGR-05 | Marketing landing page: headline, images, descriptions, calls to action, contact destination, offer information, preview and publish. |
 | FR-MGR-06 | Enquiries: list, detail, status (new, contacted, completed), email notification, export of appropriate records. |
 | FR-MGR-07 | Website administration: preview, view published site, manage themes, domain status, hosting status, support requests, purchased add-ons, renewal dates, upgrade requests. |
+| FR-MGR-08 | Project timeline and approvals (ADR-0009): client-visible project stages, approve a specific version or request changes with a comment, change requests, deliverables, invoices. Shown to every client. |
+| FR-MGR-09 | Export my website (ADR-0009): the owner downloads the published static bundle. Never gated by an entitlement (FR-OWN). |
+| FR-MGR-10 | Modules by project type (ADR-0009): the full Website Manager for engine-built sites (launch package and custom websites on the engine); a project portal (FR-MGR-08 plus support) for bespoke-code websites and apps. Modules are shown by project type and entitlements. |
 
 ### 4.5 EDS Administration (FR-ADM)
 
@@ -169,10 +180,15 @@ Initial industries (**[Confirmed]**): Retail and Fashion; Restaurants and Food; 
 | FR-ADM-04 | Orders and payments: view orders and payment status, verify records, breakdowns, refunds where supported, invoices and receipts, add-on tracking, customer transaction history. |
 | FR-ADM-05 | Domain management: registered domains, registration and expiry dates, renewal status, costs, DNS configuration, connection errors, renewal notifications. |
 | FR-ADM-06 | Analytics and reporting: businesses, published sites, paying customers, revenue, add-on and theme sales, renewals, acquisition, traffic, enquiries, conversion rates, support requests, infrastructure usage. |
+| FR-ADM-07 | Projects (ADR-0009): project queue by template and stage, accountable staff owner, task assignment, SLAs, timeline, staff-recorded approvals with reason and evidence. |
+| FR-ADM-08 | Leads and provisioning (ADR-0009): leads from the EDS website, quotes, creating a project from a workflow template, which provisions the business, starter website and owner invitation. |
+| FR-ADM-09 | Interim operations queues (ADR-0009): image approval before publication (until a malware scanner is chosen, D-37) and the email outbox showing messages not yet sent. |
 
 ### 4.6 Production engine (FR-PRD)
 
 **[Confirmed]** The workflow is: registration, package selection, onboarding, information collection, content and image submission, payment verification, theme selection, configuration, generation, automated quality checks, human review where necessary, domain configuration, publication, customer notification, handover.
+
+**[Confirmed, ADR-0009]** These steps are the **launch package workflow template**. Under ADR-0009, "registration" means the owner accepting the invitation EDS sends at provisioning, and "package selection" happens through the EDS website quote request or a staff-prepared quote. Other engagements use their own templates (the custom website template first; apps later), sharing one lifecycle spine (doc 10).
 
 | ID | Requirement |
 |----|-------------|
@@ -180,6 +196,28 @@ Initial industries (**[Confirmed]**): Retail and Fashion; Restaurants and Food; 
 | FR-PRD-02 | The design must handle high order volumes with queues, batch operator views and exception handling. |
 | FR-PRD-03 | AI-assisted content is allowed only as draft. Customers review and approve important generated content before publication. |
 | FR-PRD-04 | The system must not invent business information, prices, qualifications, testimonials, awards, accreditations or product claims. |
+| FR-PRD-05 | Offers, workflow templates and projects are separate. Templates are versioned data: states, transitions, guards, human or automated steps, required capability, client-visible labels, SLAs (ADR-0009). |
+| FR-PRD-06 | Workflow transitions are enforced in the database and audited with actor, reason and time (ADR-0009). |
+| FR-PRD-07 | Funded gate: production work starts only after a verified payment or deposit. Deposits and milestones are a per-quote payment schedule held as data (ADR-0009). |
+| FR-PRD-08 | Out-of-scope work is a priced change request approved by the client (ADR-0009). |
+| FR-PRD-09 | Client approvals record who, when and the exact version approved; staff-recorded approvals need a reason and evidence and are marked as such (ADR-0009). |
+| FR-PRD-10 | Handover is a checklist: deliverables, export, domain status, client sign-off (ADR-0009). |
+| FR-PRD-11 | Every project has one accountable staff owner; tasks are assignable to any staff member (ADR-0009). |
+| FR-PRD-12 | The workflow kernel stays small; the engine is not a general project management, CRM or accounting suite (ADR-0009). |
+
+### 4.6a Client access, ownership and export (FR-ACC, FR-OWN)
+
+**[Confirmed, ADR-0009]**
+
+| ID | Requirement |
+|----|-------------|
+| FR-ACC-01 | No public sign-up. Owner accounts are created by invitation when EDS provisions a business. EDS staff accounts are created by EDS. |
+| FR-ACC-02 | The EDS website reads the advertised offer's price, renewal and recurring prices from a public, cached, read-only engine endpoint (not the whole catalogue), shows "Contact us" if the call fails, and sends quote requests to the engine as leads. There is no public calculator at launch. |
+| FR-OWN-01 | Each publication produces a static bundle that the owner can download. No repository is created per client. |
+| FR-OWN-02 | Export is never gated by an entitlement. It is available while active, for at least 90 days after a subscription lapses, and on request after that. |
+| FR-OWN-03 | The export works without EDS: no scripts, no EDS-hosted assets; forms default to mailto and WhatsApp with a documented, replaceable form action. |
+| FR-OWN-04 | Only the owner can export. Exports are audited, download links are signed and expire, and bundles are tested for internal identifiers, tokens and unpublished content. |
+| FR-OWN-05 | A purchased theme may be kept for the business's own website after leaving EDS; the licence is perpetual, non-transferable and not resellable. |
 
 ### 4.7 Add-ons and entitlements (FR-ADD)
 
@@ -251,7 +289,7 @@ Customer enquiries, support requests, categories, statuses, staff assignment, in
 
 **[Proposal]** MVP for pilot (Phase 9):
 
-1. Registration, quote, Paystack payment with backend verification.
+1. Lead from the EDS website, quote, Paystack payment with backend verification, then provisioning and owner invitation. *Amended by ADR-0009; previously "Registration, quote, Paystack payment".*
 2. Onboarding questionnaire and media upload.
 3. Theme selection and preview from the Essential catalogue (plus Premium purchase if Phase 6 completes in time).
 4. Generation of five pages plus one landing page.
@@ -259,6 +297,8 @@ Customer enquiries, support requests, categories, statuses, staff assignment, in
 6. Custom domain connection with DNS guidance (manual registration workflow acceptable).
 7. Publication and handover.
 8. Website Manager: profile, page content, products and services, landing page, enquiries, theme preview and switch.
+9. Project timeline, client approvals and Export my website (ADR-0009).
+10. The custom website workflow template, so EDS runs custom projects through the engine (ADR-0009).
 
 Deferred beyond pilot: automated registrar API, online ordering and booking add-ons, subscription auto-renewal via Paystack, advanced analytics, multiple staff accounts, advanced reporting.
 

@@ -4,6 +4,8 @@
 
 **Users:** small business owners, often on a phone, with limited technical knowledge. **[Confirmed]** Mobile-first, simple language, clear calls to action.
 
+**Amended by [ADR-0009](decisions/0009-product-direction-and-delivery-workflow.md) (21 December 2026):** the Website Manager is a **client deliverable** for launch-package and custom clients alike. Owners arrive by **invitation** (no public sign-up) to a working starter website. The dashboard is made of **modules shown by project type and entitlements**; every client sees their project timeline and approvals, and every owner can **export their website**. Bespoke-code and app clients get the project portal modules only (section 2.17). New screens are 2.15 to 2.18.
+
 ## 1. Global shell and principles
 
 ### Mobile layout (primary)
@@ -21,7 +23,9 @@
 +------------------------------+
 ```
 
-Bottom navigation: **Home**, **Content** (pages and landing page), **Shop** (products and services; labelled by industry, for example Menu, Properties, Rooms, Programmes), **Enquiries**, **More** (Business profile, Themes, Domain and hosting, Add-ons, Orders, Support, Account).
+Bottom navigation: **Home**, **Content** (pages and landing page), **Shop** (products and services; labelled by industry, for example Menu, Properties, Rooms, Programmes), **Enquiries**, **More** (Business profile, Themes, Domain and hosting, Add-ons, Orders, Support, Account, and from ADR-0009 **Project** and **Export my website**).
+
+Modules (ADR-0009): the navigation shows only the modules that apply to the business's project type and entitlements. Engine-built sites (launch package, custom websites on the engine) get the full set above. Bespoke-code and app projects get Home, Project, Invoices and Support.
 
 ### Desktop and tablet
 
@@ -65,7 +69,7 @@ Left sidebar with the same sections, content area up to a comfortable reading wi
 +------------------------------------+
 ```
 
-Data shown (FR-MGR-01): business name, website address, publication status, current theme, preview, page count, landing page status, hosting status, domain expiry, subscription and renewal status, recent enquiries, support information. During production before publication the dashboard shows a **progress timeline** (the production states in plain language) in place of the live site card, and any action the customer must take.
+Data shown (FR-MGR-01): business name, website address, publication status, current theme, preview, page count, landing page status, hosting status, domain expiry, subscription and renewal status, recent enquiries, support information. During production before publication the dashboard shows a **progress timeline** (the client-visible labels of the project's workflow template stages, ADR-0009) in place of the live site card, any approval waiting for the customer, and any action the customer must take.
 
 ### 2.2 Business profile
 
@@ -132,6 +136,8 @@ Constraints:
 ### 2.5 Media library
 
 Grid of uploaded images with usage indicators ("used on 2 pages"), upload (camera or gallery on mobile), replace, delete (blocked or warned if in use), storage meter if a limit applies. Upload errors state the reason ("This file is a PDF; please upload JPG, PNG or WebP").
+
+Until a malware scanning tool is chosen (D-37), each new image shows **"Waiting for EDS approval"** and cannot be published or exported until an EDS staff member approves it (ADR-0009). The draft preview shows it with that label.
 
 ### 2.6 Products and services (label varies by industry)
 
@@ -229,11 +235,57 @@ Create request (category, message, optional screenshot), see status and replies,
 
 ### 2.13 Account and team
 
-Profile, password and sign-in methods, notification preferences, data export request, delete account or business request (owner only, with explanation of consequences and grace period), staff invitations (if `staff_accounts` entitled).
+Profile, password and sign-in methods, notification preferences, data export request (website download is separate, section 2.16), delete account or business request (owner only, with explanation of consequences and grace period), staff invitations (if `staff_accounts` entitled).
 
 ### 2.14 Onboarding wizard (first-time experience)
 
 Steps with progress indicator and "Save and continue later": 1. Business basics, 2. Contact and WhatsApp, 3. Opening hours and location, 4. Social links, 5. Products or services (industry-specific quick add), 6. Logo and photos, 7. Domain choice, 8. Review summary. Each step explains why information is needed. Skipped items become to-do tasks on the dashboard.
+
+Under ADR-0009 the wizard runs after the owner accepts the invitation, on top of the starter website EDS provisioned, so each step updates a site the owner can already preview.
+
+### 2.15 Project timeline and approvals (ADR-0009)
+
+```
+Your project: <name>              Stage: Your review
+ [x] Payment received
+ [x] Design
+ [>] Your review           waiting on you since <date>
+ [ ] Launch
+ [ ] Handover
+Waiting for you
+ Design v3 (preview link)       [Approve]  [Request changes]
+Change requests (1)              [+ New request]
+Deliverables                     staging link, documents
+Invoices                         deposit paid, milestone 2 due
+```
+
+- Stage names are the template's client-visible labels.
+- **Approve** records the user, time and exact version (preview checksum or design link). **Request changes** requires a comment.
+- Approvals recorded by EDS on the client's behalf (for example from WhatsApp) show **"Recorded by EDS staff"** with the reason.
+- Out-of-scope change requests show a price and need the client's acceptance before work starts.
+
+### 2.16 Export my website (ADR-0009)
+
+```
+Download your website
+ Your published website as files you can host anywhere.
+ Latest publication: <date>          [Prepare download]
+ Download link expires in <duration> (shown after preparing)
+ What is included: pages, styles, images, sitemap.
+ Forms will open email or WhatsApp; how to connect a form service [Guide]
+```
+
+- Owner only. Never locked behind an add-on. Available while the service is active, for at least 90 days after a subscription lapses, and on request after that.
+- Each download is audited; the link is signed and expires.
+- The page explains the theme licence: the client may keep using the theme for this business's own website, but not transfer or resell it.
+
+### 2.17 Project portal (bespoke-code websites and apps, ADR-0009)
+
+Home shows the project timeline (2.15), approvals, change requests, deliverables (repository link, staging link, documents), invoices and support. There is no content editor, because the code is delivered to the client's own repository at handover.
+
+### 2.18 Invitation acceptance (ADR-0009)
+
+Opened from the invitation email: business name, who invited them, set a password or continue with a magic link, accept terms, then land on the dashboard. Expired links offer "Ask EDS to resend". There is no public "Create account" screen.
 
 ## 3. Key states and error handling
 
@@ -246,6 +298,7 @@ Steps with progress indicator and "Save and continue later": 1. Business basics,
 | Unpublished changes | Persistent banner, Publish disabled if checks fail, Discard changes available. |
 | Restore | "Restore a previous version" for the last N publications. |
 | Suspended website | Dashboard explains why and what to do (per EDS policy), editing restricted per policy. |
+| Lapsed subscription | Export my website stays available for at least 90 days after the lapse (ADR-0009). |
 
 ## 4. Accessibility and localisation
 

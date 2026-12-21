@@ -4,6 +4,8 @@
 
 **Users:** operators, support agents, administrators, super administrators. Desktop-first, keyboard-friendly, dense but readable. Mobile read-only views for urgent checks.
 
+**Amended by [ADR-0009](decisions/0009-product-direction-and-delivery-workflow.md) (21 December 2026):** EDS Admin is where all client work starts, because there is no public sign-up or checkout. The production queue becomes a **project queue** across workflow templates, and new screens cover **leads**, **project creation and provisioning**, **project detail** (owner, tasks, approvals, change requests, deliverables, handover checklist), the **image approval queue** and the **email outbox** (sections 2.17 to 2.21). EDS has one builder today; the role matrix below stays as is, and new roles are added only when a template needs one (D-55).
+
 ## 1. Shell, navigation and access model
 
 ```
@@ -11,9 +13,12 @@
 | EDS Admin   [Global search: business, domain, order, email]  [me]|
 +------------+----------------------------------------------------+
 | Operations |  (page content)                                    |
-|  Queue     |                                                    |
+|  Leads     |                                                    |
+|  Projects  |  (queue, was Production queue)                     |
+|  Approvals |  (images; client approvals recorded by staff)      |
 |  Businesses|                                                    |
 |  Websites  |                                                    |
+|  Outbox    |  (email not yet sent)                              |
 | Commercial |                                                    |
 |  Pricing & Commercial Settings                                  |
 |  Orders / Payments / Refunds                                    |
@@ -33,7 +38,13 @@ Navigation items are shown by role, but **each action is authorised on the serve
 | Area | support | operator | admin | super_admin |
 |------|:-------:|:--------:|:-----:|:-----------:|
 | Businesses and websites (view) | yes | yes | yes | yes |
-| Production queue (act) | no | yes | yes | yes |
+| Production queue (act); under ADR-0009 the project queue and assigned tasks | no | yes | yes | yes |
+| Leads, quotes, create project and provision business (ADR-0009) **[Proposal]** | no | yes | yes | yes |
+| Record client approval on the client's behalf (reason and evidence, ADR-0009) **[Proposal]** | no | yes | yes | yes |
+| Approve images for publication (interim, ADR-0009) **[Proposal]** | no | yes | yes | yes |
+| Mark order paid in prototype mode (before Phase 6, labelled, ADR-0009) **[Proposal]** | no | no | yes | yes |
+
+The four ADR-0009 rows are proposed role assignments, confirmed with Phase 3 step 2 (D-55).
 | Publish or unpublish website | no | yes | yes | yes |
 | Suspend or reactivate | no | no | yes | yes |
 | Theme administration | no | no | yes | yes |
@@ -50,14 +61,17 @@ Global rules: sticky **breadcrumb** with business context, **audit** indicator w
 
 ## 2. Screens
 
-### 2.1 Operations: Production queue (home for operators)
+### 2.1 Operations: Project queue (home for operators; was Production queue)
+
+*Amended by ADR-0009:* the queue lists projects across workflow templates instead of production jobs. The launch package columns below remain; other templates show their own stages, and a template filter switches between them.
 
 ```
-Production queue          [Assigned to me] [All] [Breaching SLA] [Flagged]
-Columns (kanban or table toggle):
+Project queue   Template [Launch package v]  [Assigned to me] [All] [Breaching SLA] [Flagged]
+Columns (kanban or table toggle), launch package template:
  Payment verified | Onboarding | Generating | Auto QA failed | Human review |
  Awaiting customer | Awaiting domain | Ready to publish | Published today
-Card: business, industry, theme, age in state, SLA timer, risk badge, assignee
+Card: business, template, industry, theme, age in stage, SLA timer, risk badge,
+      accountable owner, assignee of the current task
 Bulk actions: assign, request info (template), retry job, publish ready
 Right panel on select: timeline, QA results, customer contact, quick actions
 ```
@@ -85,7 +99,8 @@ Profile tabs:
 | Enquiries | Count and recent (details restricted by role) |
 | Support | Tickets and notes |
 | Activity | Audit log filtered to this business |
-| Actions | Suspend, reactivate, assign, view-as, request corrections |
+| Projects | All projects for this business with template, stage and accountable owner (ADR-0009) |
+| Actions | Suspend, reactivate, assign, view-as, request corrections, resend owner invitation, issue website export link (ADR-0009) |
 
 Suspend and reactivate require a reason and follow the policy engine (policy details open). Customer is notified by template.
 
@@ -130,7 +145,7 @@ Safety UX: confirmation phrase for the flagship package price, warnings for larg
 
 ### 2.7 Commercial: Orders and payments
 
-Orders list with status, amounts, customer, payment state, date. Detail shows line items with **snapshots** exactly as sold, payment attempts, verification method and timestamps, entitlement grants produced, invoices and receipts, refunds, and an event timeline. Actions: re-verify payment with the gateway, re-send receipt, create refund request, assisted order creation for a customer (audited). A **Reconciliation** page lists payments pending longer than a threshold, mismatches (amount or currency), webhook failures, and orphan events.
+Orders list with status, amounts, customer, payment state, date. Detail shows line items with **snapshots** exactly as sold, payment attempts, verification method and timestamps, entitlement grants produced, invoices and receipts, refunds, and an event timeline. Actions: re-verify payment with the gateway, re-send receipt, create refund request, assisted order creation for a customer (audited). Under ADR-0009 staff-created orders are the normal path: staff create the quote (catalogue lines, custom lines, payment schedule) and send the client a payment link for the order (details D-53). Before Phase 6, **Mark paid (prototype)** is available to the roles in section 1, requires a reason, writes an audit event and shows a permanent "Prototype: not a verified payment" label on the order. A **Reconciliation** page lists payments pending longer than a threshold, mismatches (amount or currency), webhook failures, and orphan events.
 
 ### 2.8 Commercial: Refunds
 
@@ -168,8 +183,8 @@ Health of the shared platform: recent deployments, error rates, cache hit ratios
 |--------|---------|
 | Business overview | Registered businesses, paying customers, published websites against the 20,000 target, trend |
 | Revenue | By product category, package vs add-ons vs themes vs renewals, refunds, net (uses order snapshots) |
-| Funnel | Visitors, calculator, quotes, orders, payments, onboarding, publish |
-| Production | Time in each state, QA pass rates, review rates, operator throughput |
+| Funnel | Leads, quotes, orders, payments, invitations accepted, onboarding, publish (offer page visits are measured on the EDS website, ADR-0009) |
+| Production | Time in each template stage, QA pass rates, review rates, operator throughput, SLA breaches by template |
 | Acquisition | Source, campaign, referral (when tracked with consent) |
 | Websites | Traffic (privacy-conscious), enquiries, conversion rates by industry and theme |
 | Renewals | Upcoming, success rate, churn reasons |
@@ -188,13 +203,43 @@ Staff directory with roles, MFA status, last sign-in, deactivate. Invitation flo
 
 ### 2.16 Settings
 
-Notification templates (with preview and versioning), reminder schedules, SLA configuration, suspension and grace policies, quote validity, integration status (Paystack, email provider, registrar adapter, hosting API) showing **configured/not configured** and last health check, never the secrets.
+Notification templates (with preview and versioning), reminder schedules, SLA configuration, suspension and grace policies, quote validity, integration status (Paystack, email provider, registrar adapter, hosting API) showing **configured/not configured** and last health check, never the secrets. Workflow templates are viewed here (versions, stages, client-visible labels, SLAs); changes create a new template version and are audited (ADR-0009).
+
+### 2.17 Operations: Leads (ADR-0009)
+
+List of quote requests from the EDS website and leads entered by staff: name, business, industry, contact, source, received time, response SLA. Actions: qualify, mark as spam, convert to quote, close with reason. Lead intake is rate-limited and origin-checked (D-54).
+
+### 2.18 Operations: Create project and provision (ADR-0009)
+
+```
+New project
+ Template      [Launch package v]  (version shown)
+ Business      [existing v] or [new: name, industry, owner email]
+ Accountable owner [staff v]
+ Quote / order [link]          Payment status: verified | prototype (labelled)
+ Starter site  blueprint <industry>, theme [ v ]
+ [Create project]  -> provisions business, starter website, owner invitation
+```
+
+Provisioning runs automatically on verified payment after Phase 6; before that a staff member triggers it. The result screen lists what was created and whether the invitation email was sent or is waiting in the outbox.
+
+### 2.19 Operations: Project detail (ADR-0009)
+
+Header: business, template and version, stage (internal and client-visible label), accountable owner, SLA. Tabs: **Timeline** (every transition with actor and reason), **Tasks** (assignee, due, status), **Approvals** (who, when, version; "Record approval on client's behalf" requires a reason and an evidence attachment and is shown as "Recorded by EDS staff"), **Change requests** (price, status, client acceptance), **Deliverables** (links, files, export), **Invoices** (payment schedule and milestones), **Handover checklist** (deliverables, export available, domain status, client sign-off). For custom projects the "engine or code" decision and checklist answers are recorded on the proposal stage (D-51).
+
+### 2.20 Operations: Image approval queue (interim, ADR-0009)
+
+Until a malware scanning tool is chosen (D-37): thumbnails of newly uploaded images with business, uploader, file type, size and dimensions. Actions: **Approve** or **Reject with reason** (the customer sees the reason). Unapproved images cannot appear in a publication or an export. Every decision is audited.
+
+### 2.21 Operations: Email outbox (ADR-0009)
+
+Every transactional email with recipient, template, related business or project, created time and status. Until the EDS Resend account and verified domain exist, status is **Not sent** and a banner says so; nothing is reported as delivered.
 
 ## 3. Cross-cutting behaviours
 
 | Behaviour | Detail |
 |-----------|--------|
-| Prototype labelling | Any stubbed integration shows a prominent banner and a label in the integration status panel (for example "Manual registrar workflow"). |
+| Prototype labelling | Any stubbed integration shows a prominent banner and a label in the integration status panel (for example "Manual registrar workflow"). This includes prototype "mark paid" orders and the email outbox (ADR-0009). |
 | Audit | Every create, update, delete, publish, refund, impersonation writes an audit event. |
 | Concurrency | Optimistic locking on pricing and theme edits to prevent overwrites. |
 | Safe defaults | Destructive actions need typed confirmation. Bulk actions show counts before executing. |

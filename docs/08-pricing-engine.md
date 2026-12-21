@@ -6,7 +6,7 @@
 
 | Question | Answer |
 |----------|--------|
-| What do we recommend? | A single `domain-pricing` package and set of tables that own products, price records, schedules, discounts, taxes, fees and quotations. Every consumer (marketing calculator, checkout, add-on purchases, theme purchases, renewals, admin reports) calls it. |
+| What do we recommend? | A single `domain-pricing` package and set of tables that own products, price records, schedules, discounts, taxes, fees and quotations. Every consumer (staff quote tool, order payment, add-on purchases, theme purchases, renewals, admin reports, the public price endpoint) calls it. *Amended by [ADR-0009](decisions/0009-product-direction-and-delivery-workflow.md): the calculator is a staff tool, and there is no public calculator or anonymous quote at launch.* |
 | Why? | One source of truth prevents price drift, makes audit simple, and makes the rule "backend recomputes everything" testable in one place. |
 | Alternatives | Prices in configuration files (needs a deploy per change, no audit). Prices in the payment gateway only (loses history, ties pricing to one provider, no quote logic). A third-party billing system such as Stripe Billing (not assumed available for Nigeria, and does not remove the need for local logic). Hard-coded constants (prohibited). |
 | Cost | Moderate build effort (about the size of Phase 5 in the roadmap, with the data model designed in Phase 1). |
@@ -179,7 +179,7 @@ Deterministic rules:
 
 Safeguards when publishing:
 
-- Preview showing the **impact**: how the change appears on the calculator and checkout, the number of active quotes affected, the number of subscriptions affected, and the percentage change.
+- Preview showing the **impact**: how the change appears in the staff quote tool, the public price endpoint and order payment, the number of active quotes affected, the number of subscriptions affected, and the percentage change.
 - Block or require explicit confirmation when a change exceeds a threshold or sets a price of zero.
 - Every transition writes an `audit_events` row with before and after values.
 
@@ -206,8 +206,9 @@ Safeguards when publishing:
 
 | Consumer | Use |
 |----------|-----|
-| Marketing calculator | `createQuote` for anonymous visitors, display only. |
-| Checkout | `revalidateQuote`, `createOrderFromQuote`. |
+| ~~Marketing calculator~~ (removed by ADR-0009) | Was `createQuote` for anonymous visitors. Replaced by the staff quote tool (`createQuote` with a staff actor) and no public quotes at launch. |
+| EDS website offer page (ADR-0009) | Public price endpoint: the advertised offer's price, renewal and recurring prices, read time; display only, never the full catalogue. |
+| Order payment (was checkout) | `revalidateQuote`, `createOrderFromQuote`, then a payment link for that order. |
 | Theme purchase | Premium theme is a `commercial_product` with category `premium_theme`, so the normal quote path applies. |
 | Add-on purchase | Same quote path, with compatibility checks. |
 | Renewal | Renewal quote generated from the subscription and product, using the renewal price and the consent state. |

@@ -1,6 +1,6 @@
 # ADR-0007: Phase 2 theme system architecture and scope
 
-**Status:** Accepted (Phase 2, first increment)
+**Status:** Accepted (Phase 2, first increment). See [ADR-0009](0009-product-direction-and-delivery-workflow.md): the catalogue and sample previews become the engine's public showcase linked from the EDS website; the zero-client-JavaScript rule is reaffirmed (a script budget needs a later ADR); a purchased theme's licence continues in the client's website export.
 
 ## Context
 
