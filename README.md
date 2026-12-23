@@ -88,6 +88,7 @@ Non-negotiable rules carried through every document:
 | `apps/web` | Next.js app serving the public theme showcase, Website Manager, EDS Admin, the preview host and (from Phase 3) tenant sites, routed by hostname. The offer's sales page lives on the EDS website ([ADR-0009](docs/decisions/0009-product-direction-and-delivery-workflow.md)) |
 | `packages/db` | Database interface, actor context (`withActor`), postgres.js and PGlite adapters, test harness |
 | `packages/domain-pricing` | Money, price calculation, catalogue and price-version service |
+| `packages/domain-workflow` | Workflow templates (launch package, custom website), template sync, projects, tasks, approvals |
 | `packages/domain-entitlements` | Effective entitlements and feature gates |
 | `packages/domain-identity` | Role model, capabilities, identity loading |
 | `packages/observability` | Structured JSON logging with request correlation and redaction |

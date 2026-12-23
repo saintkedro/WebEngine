@@ -11,6 +11,7 @@ import {
   upsertFeatureDefinition,
 } from '@eds/domain-pricing';
 import { syncThemeRegistry, type SyncReport } from '@eds/domain-themes';
+import { syncWorkflowTemplates, WORKFLOW_TEMPLATES, type WorkflowSyncReport } from '@eds/domain-workflow';
 import { THEME_MANIFESTS } from '@eds/theme-registry';
 import { FEATURES, INDUSTRIES, PRODUCTS } from './data.ts';
 
@@ -21,6 +22,7 @@ export interface SeedReport {
   pricesPublished: string[];
   skipped: string[];
   themes: SyncReport;
+  workflows: WorkflowSyncReport;
 }
 
 export interface SeedOptions {
@@ -68,6 +70,7 @@ export async function runSeed(db: Db, now: Date = new Date(), options: SeedOptio
       pricesPublished: [],
       skipped: [],
       themes: { themesCreated: [], versionsCreated: [], draftVersionsUpdated: [], unchanged: [], published: [] },
+      workflows: { templatesCreated: [], versionsPublished: [], unchanged: [] },
     };
 
     for (const feature of FEATURES) {
@@ -110,6 +113,10 @@ export async function runSeed(db: Db, now: Date = new Date(), options: SeedOptio
     report.themes = await syncThemeRegistry(tx, THEME_MANIFESTS, {
       publishEssential: options.publishEssentialThemes ?? false,
     });
+
+    // Workflow templates are data. A changed definition becomes the next version; projects
+    // already running keep theirs.
+    report.workflows = await syncWorkflowTemplates(tx, WORKFLOW_TEMPLATES);
 
     await tx.query(
       `select private.log_audit('seed.run', null, 'seed', null, null, $1::jsonb)`,

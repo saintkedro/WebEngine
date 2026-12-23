@@ -12,6 +12,9 @@ const REVIEWED_VIEWS = new Set([
   // Owner-privileged by design: published themes and their manifests for the public
   // catalogue. The theme tables themselves stay staff-only (ADR-0007).
   'public.public_theme_catalogue',
+  // Security-barrier view: staff see all events; clients see only client-visible events of
+  // their own businesses, with client labels (ADR-0009).
+  'public.project_timeline',
 ]);
 
 /** private.* functions anonymous visitors may execute (pure lookups on auth.uid()). */
@@ -33,6 +36,18 @@ const AUTHENTICATED_EXECUTABLE = new Set([
   'publish_price_record',
   'setting_bool',
   'start_impersonation',
+  // Workflow spine (migration 0010). Each checks the caller itself.
+  'add_task',
+  'assign_task',
+  'close_task',
+  'create_project',
+  'fund_project_prototype',
+  'hold_project',
+  'link_project_business',
+  'publish_workflow_version',
+  'record_project_approval',
+  'set_project_owner',
+  'transition_project',
 ]);
 
 let t: TestDatabase;

@@ -290,9 +290,28 @@ Append-only inbox for webhooks: `id`, `provider`, `event_id text` (unique with p
 
 ## 8. Production, domains, support, notifications
 
-### `production_jobs`, `production_events`, `qa_results`, `review_tasks`
+### Workflow spine: templates, projects, tasks, approvals (implemented, migration 0010, ADR-0009)
 
-`production_jobs`: `id`, `business_id`, `website_id`, `order_id`, `state production_state`, `priority`, `risk_score`, `assigned_operator`, `sla_due_at`, `last_error`, `attempts`. `production_events`: append-only state transitions with actor and payload. `qa_results`: `job_id`, `check_key`, `result ('pass','warn','fail')`, `details jsonb`. `review_tasks`: `job_id`, `reason`, `status`, `reviewer`, `decision`, `notes`.
+Replaces `production_jobs` and `production_events` as the state machine. Offers, workflow templates and projects are separate.
+
+| Table | Purpose |
+|-------|---------|
+| `workflow_templates`, `workflow_template_versions` | A template key and its numbered versions (`draft`, `published`, `retired`). A published version is immutable: triggers reject edits to it and to its stages, transitions and tasks. Publishing validates the graph (one initial stage, a terminal stage, no dead ends, everything reachable). |
+| `workflow_stages` | Key, internal name, **client label**, `spine` position, human or automated, required staff role, optional SLA (empty until the pilot), initial and terminal flags. |
+| `workflow_transitions` | Legal moves between stages of the same version (composite foreign keys), whether the system may perform it, whether a reason is required, and guards (`stage_tasks_done`, `approved`). |
+| `workflow_stage_tasks` | Tasks created each time a project enters a stage. |
+| `projects` | One engagement running one pinned template version. Optional business (null for a prospect), accountable staff owner, hold flag, funding (`verified_payment` or labelled `prototype_manual`), closed time. |
+| `project_events` | Append-only history and the source of the timeline. |
+| `project_tasks` | Generated and ad hoc tasks, assignee, status, blocking flag, due time. |
+| `project_approvals` | Append-only. Who decided, which exact version, comment; staff-recorded approvals carry a reason and evidence. |
+
+Writes happen only through definer functions in `private` (`create_project`, `transition_project`, `fund_project_prototype`, `fund_project_verified`, `link_project_business`, `set_project_owner`, `hold_project`, `add_task`, `assign_task`, `close_task`, `record_project_approval`, `publish_workflow_version`). Triggers reject any write that did not come through one, including from the service role. API roles hold no insert, update or delete on the project tables. Universal rules in `transition_project`: no stage after "accepted" without funding; a business must be linked from "discovery" on. Clients read only the `project_timeline` view: client-visible events of their own businesses, with client labels and no internal detail.
+
+Orders require a business, so a project that is still a prospect gets a prospect-status business when its order is created (provisioning completes it); until then the project holds prospect name, email and phone.
+
+### Superseded: `production_jobs`, `production_events`, `qa_results`, `review_tasks`
+
+The earlier proposal, kept for reference. `qa_results` and `review_tasks` remain planned as records attached to a project. `production_jobs`: `id`, `business_id`, `website_id`, `order_id`, `state production_state`, `priority`, `risk_score`, `assigned_operator`, `sla_due_at`, `last_error`, `attempts`. `production_events`: append-only state transitions with actor and payload. `qa_results`: `job_id`, `check_key`, `result ('pass','warn','fail')`, `details jsonb`. `review_tasks`: `job_id`, `reason`, `status`, `reviewer`, `decision`, `notes`.
 
 ### `domains`, `domain_events`, `dns_checks`
 

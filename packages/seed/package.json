@@ -16,6 +16,7 @@
     "@eds/db": "*",
     "@eds/domain-pricing": "*",
     "@eds/domain-themes": "*",
+    "@eds/domain-workflow": "*",
     "@eds/theme-registry": "*"
   },
   "devDependencies": {

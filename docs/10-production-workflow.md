@@ -1,6 +1,6 @@
 # 10. Website Production Workflow
 
-**Status:** Approved planning baseline, amended by [ADR-0009](decisions/0009-product-direction-and-delivery-workflow.md) (21 December 2026). The 15-step workflow is **[Confirmed]** from the master instruction. **[Confirmed, ADR-0009]** Production is organised as **projects running versioned workflow templates**; the 15 steps are the launch package template. State keys, quality checks and throughput design remain proposals; template keys are fixed in Phase 3 step 2.
+**Status:** Approved planning baseline, amended by [ADR-0009](decisions/0009-product-direction-and-delivery-workflow.md) (21 December 2026). The 15-step workflow is **[Confirmed]** from the master instruction. **[Confirmed, ADR-0009]** Production is organised as **projects running versioned workflow templates**; the 15 steps are the launch package template. State keys, quality checks and throughput design remain proposals; template keys are now fixed in `packages/domain-workflow/src/templates.ts` (Phase 3 step 2), which is the source of truth for stages, transitions, tasks and client labels.
 
 ## 1. Principles
 
@@ -49,7 +49,7 @@ Templates at Phase 3:
 
 ## 2. Launch package template
 
-*Amended by ADR-0009:* the template starts from a lead and an EDS-issued quote instead of customer registration and self-selected package, and provisioning (business, starter website, owner invitation) follows verified payment. Keys below are indicative; doc 04 and the migration fix them in Phase 3 step 2.
+*Amended by ADR-0009:* the template starts from a lead and an EDS-issued quote instead of customer registration and self-selected package, and provisioning (business, starter website, owner invitation) follows verified payment. The keys below are implemented as written, plus two terminal stages, `closed` (from `care`) and `cancelled` (from `lead`, `quoted` or `payment_pending`, with a reason), and a `changes_requested` route back from approval. The definition lives in `packages/domain-workflow/src/templates.ts` and is synced to the database as a versioned template.
 
 ```mermaid
 stateDiagram-v2
@@ -137,7 +137,7 @@ stateDiagram-v2
 - By default the site is built on the engine with a **bespoke Exclusive theme** (doc 07) and new versioned section types where needed; the client gets the full Website Manager.
 - At `proposal`, the project records the **"engine or code" decision** against a written checklist (contents open, D-51). A bespoke-code project uses the same stages, delivers code to the client's own repository and gets a project portal.
 - Out-of-scope requests at any review become priced change requests.
-- Keys are indicative and fixed in Phase 3 step 2.
+- Keys are implemented as written, plus `cancelled` and `closed` terminal stages. Spine mapping: `discovery` is Qualified, `proposal` is Quoted, `deposit_paid` is Funded, `design` and `build` are In production, `design_approval` and `client_review` are Client approval, `launch` is Handover.
 
 ## 4. Website generation (configuration, not coding)
 
