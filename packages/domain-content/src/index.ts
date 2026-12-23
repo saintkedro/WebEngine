@@ -77,7 +77,42 @@ export interface CreatedWebsite {
  */
 export async function createDraftWebsite(tx: Sql, input: CreateDraftWebsiteInput): Promise<CreatedWebsite> {
   await assertCanEditWebsite(tx, input.businessId, input.requestedBy);
+  return insertDraftWebsite(tx, input, {});
+}
 
+/** Throws unless the user is active EDS staff with at least the operator role. */
+export async function assertCanProvision(tx: Sql, userId: string): Promise<void> {
+  const { rows } = await tx.query(
+    `select 1 from public.staff_profiles where user_id = $1 and active and role >= 'operator'`,
+    [userId],
+  );
+  if (rows.length === 0) throw new WebsiteError('forbidden', 'Only EDS staff can set up a starter website.');
+}
+
+export interface CreateStarterWebsiteInput {
+  businessId: string;
+  /** The staff member provisioning the business. */
+  requestedBy: string;
+  themeKey: string;
+  /** One of the theme's palettes; the theme default when omitted. */
+  paletteKey?: string;
+}
+
+/**
+ * Provisioning: staff create the client's starter website with the theme and palette they chose,
+ * before the owner has signed in (ADR-0009 decision 8). Same blueprint and same rules as the
+ * owner's own path: every section starts unapproved, so nothing can be published.
+ */
+export async function createStarterWebsite(tx: Sql, input: CreateStarterWebsiteInput): Promise<CreatedWebsite> {
+  await assertCanProvision(tx, input.requestedBy);
+  return insertDraftWebsite(tx, input, { paletteKey: input.paletteKey, provisioned: true });
+}
+
+async function insertDraftWebsite(
+  tx: Sql,
+  input: CreateDraftWebsiteInput,
+  options: { paletteKey?: string; provisioned?: boolean },
+): Promise<CreatedWebsite> {
   const { rows: businesses } = await tx.query<{ industry_key: string | null }>(
     `select i.key as industry_key from public.businesses b
        left join public.industries i on i.id = b.industry_id where b.id = $1`,
@@ -104,10 +139,15 @@ export async function createDraftWebsite(tx: Sql, input: CreateDraftWebsiteInput
   if (manifest.industry !== industry && !manifest.secondaryIndustries.includes(industry)) {
     throw new WebsiteError('invalid', 'That theme is not designed for this industry.');
   }
+  if (options.paletteKey && !manifest.palettes.some((p) => p.key === options.paletteKey)) {
+    throw new WebsiteError('invalid', 'That palette is not offered by this theme.');
+  }
+  const brand = options.paletteKey ? { paletteKey: options.paletteKey } : {};
 
   const { rows: websites } = await tx.query<{ id: string }>(
-    `insert into public.websites (business_id, theme_version_id, created_by) values ($1, $2, $3) returning id`,
-    [input.businessId, theme.theme_version_id, input.requestedBy],
+    `insert into public.websites (business_id, theme_version_id, brand_settings, created_by)
+     values ($1, $2, $3::jsonb, $4) returning id`,
+    [input.businessId, theme.theme_version_id, JSON.stringify(brand), input.requestedBy],
   );
   const websiteId = websites[0]!.id;
 
@@ -136,7 +176,15 @@ export async function createDraftWebsite(tx: Sql, input: CreateDraftWebsiteInput
   await tx.query(`select private.log_audit('website.created', $1, 'website', $2, null, $3::jsonb)`, [
     input.businessId,
     websiteId,
-    JSON.stringify({ theme: theme.key, industry, pages: pages.length, sections: sectionCount, requestedBy: input.requestedBy }),
+    JSON.stringify({
+      theme: theme.key,
+      industry,
+      pages: pages.length,
+      sections: sectionCount,
+      requestedBy: input.requestedBy,
+      ...(options.paletteKey ? { palette: options.paletteKey } : {}),
+      ...(options.provisioned ? { provisioned: true } : {}),
+    }),
   ]);
   return { websiteId, themeKey: theme.key, pages: pages.length, sections: sectionCount };
 }

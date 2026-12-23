@@ -85,6 +85,35 @@ Indexes: unique `slug`; btree `status`; btree `industry_id`; trigram on `display
 
 PK `(business_id, user_id)`. Index `(user_id)` for the RLS lookup. Constraint: exactly one active owner per business (partial unique index where role = 'owner').
 
+### `business_invitations` (implemented, migration 0011, ADR-0009)
+
+Owner invitations created at provisioning. There is no public sign-up and no self-service business creation: `private.create_business_for_current_user` was dropped in migration 0011.
+
+| Column | Type | Notes |
+|--------|------|-------|
+| id | uuid PK | |
+| business_id | uuid FK businesses | Cascade on business deletion. |
+| project_id | uuid FK projects, nullable | The project that provisioned the business, for the timeline. |
+| email | citext | Lower-cased; format checked. |
+| role | membership_role | `owner` only for now (check constraint). Owner-invited team members (`staff_accounts` add-on) extend this later. |
+| status | invitation_status | `recorded` (saved, no email confirmed sent), `sent` (Supabase Auth accepted the invitation email), `accepted`, `revoked` (replaced, with a reason). Expiry is shown from `expires_at`, not stored as a status. |
+| send_count, last_sent_at, last_delivery_outcome, last_delivery_detail | | Outcome is `sent`, `existing_account` (the address already has an account and is connected at next sign-in) or `failed`, with a short non-secret reason. |
+| expires_at | timestamptz | 14 days; extended by a successful send. |
+| accepted_at, accepted_by, revoked_at, revoke_reason, created_by | | |
+
+At most one open (`recorded` or `sent`) owner invitation per business (partial unique index). Staff read; nobody writes directly. No token is stored: the secret is the Supabase Auth invitation link, and acceptance matches the signed-in user's **confirmed** email address from `auth.users`, never a parameter or an unverified claim.
+
+Functions (definer, `search_path` pinned, audited):
+
+| Function | Who | What |
+|----------|-----|------|
+| `provision_business(project, display_name, slug, industry, owner_email, contact fields...)` | Staff, operator and above | Creates the business (status `prospect`, no members), links it to the project once, records a `business_provisioned` event (payload `early` when the project is not funded, D-56) and the owner invitation. |
+| `record_invitation_delivery(invitation, outcome, detail)` | Staff, operator and above | Records what Supabase Auth did with the invitation email; a send adds an `invitation_sent` event. |
+| `reissue_owner_invitation(business, email, reason)` | Staff, operator and above | Revokes the open invitation and records a new one, until an owner has joined. |
+| `accept_my_invitations()` | Any signed-in user | Accepts every open, unexpired invitation for the caller's confirmed email: creates the accepted owner membership and a client-visible `owner_joined` event. |
+
+The starter website is created by the server as the service role after checking that the requester is active staff (operator or above), with the theme and palette staff chose (`createStarterWebsite` in `@eds/domain-content`). Every section starts unapproved, as on every other path.
+
 ### `staff_profiles`
 
 `user_id uuid PK FK auth.users`, `role staff_role`, `display_name`, `active boolean`, `mfa_required boolean default true`, `created_by`. Staff are never inserted by client-facing code. Staff role is **not** stored only in the JWT; policies join this table.
@@ -307,7 +336,7 @@ Replaces `production_jobs` and `production_events` as the state machine. Offers,
 
 Writes happen only through definer functions in `private` (`create_project`, `transition_project`, `fund_project_prototype`, `fund_project_verified`, `link_project_business`, `set_project_owner`, `hold_project`, `add_task`, `assign_task`, `close_task`, `record_project_approval`, `publish_workflow_version`). Triggers reject any write that did not come through one, including from the service role. API roles hold no insert, update or delete on the project tables. Universal rules in `transition_project`: no stage after "accepted" without funding; a business must be linked from "discovery" on. Clients read only the `project_timeline` view: client-visible events of their own businesses, with client labels and no internal detail.
 
-Orders require a business, so a project that is still a prospect gets a prospect-status business when its order is created (provisioning completes it); until then the project holds prospect name, email and phone.
+Orders require a business, so a project that is still a prospect gets a prospect-status business when its order is created (provisioning completes it); until then the project holds prospect name, email and phone. Provisioning (migration 0011, section 3 `business_invitations`) links the business through `provision_business`, which staff may run before funding (D-56); `link_project_business` remains the admin path for linking an existing business.
 
 ### Superseded: `production_jobs`, `production_events`, `qa_results`, `review_tasks`
 

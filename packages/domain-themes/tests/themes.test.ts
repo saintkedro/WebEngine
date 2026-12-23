@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createFixtures, createTestDatabase, type Fixtures, type TestDatabase } from '@eds/db/testing';
 import { BLUEPRINTS, INDUSTRY_KEYS, createManifest, themeManifest, type IndustryKey } from '@eds/content-model';
-import { createDraftWebsite, loadDraftSite, websiteContentHash } from '@eds/domain-content';
+import { createDraftWebsite, createStarterWebsite, loadDraftSite, websiteContentHash } from '@eds/domain-content';
 import { THEME_MANIFESTS, themeManifestsForIndustry } from '@eds/theme-registry';
 import {
   applyThemeSwitch,
@@ -151,6 +151,48 @@ describe('draft websites', () => {
     await expect(
       t.asUser(f.tenantA.owner, (tx) => tx.query(`update public.page_sections set content = '{}'::jsonb`)),
     ).rejects.toThrow(/permission denied/);
+  });
+});
+
+describe('starter websites created by staff at provisioning', () => {
+  it('uses the theme and palette staff chose, with every section unapproved', async () => {
+    const { businessId } = await makeBusiness('restaurants_food', 'starter-ok');
+    const manifest = themeManifestsForIndustry('restaurants_food')[0]!;
+    const palette = manifest.palettes.at(-1)!.key;
+    const created = await t.asService((tx) =>
+      createStarterWebsite(tx, { businessId, requestedBy: f.staff.operator, themeKey: manifest.key, paletteKey: palette }),
+    );
+    expect(created.themeKey).toBe(manifest.key);
+    expect(created.pages).toBe(BLUEPRINTS.restaurants_food.pages.length);
+
+    const [website] = (
+      await t.admin.query<{ brand_settings: { paletteKey?: string } }>('select brand_settings from public.websites where business_id = $1', [
+        businessId,
+      ])
+    ).rows;
+    expect(website!.brand_settings.paletteKey).toBe(palette);
+    const { rows: approved } = await t.admin.query(
+      'select 1 from public.page_sections where business_id = $1 and customer_approved_at is not null',
+      [businessId],
+    );
+    expect(approved).toEqual([]);
+  });
+
+  it('is refused to customers and support staff, and to palettes the theme does not offer', async () => {
+    const { businessId, owner } = await makeBusiness('restaurants_food', 'starter-bad');
+    const themeKey = themeManifestsForIndustry('restaurants_food')[0]!.key;
+    for (const requestedBy of [owner, f.staff.support, f.staff.inactiveAdmin, f.outsider]) {
+      await expect(
+        t.asService((tx) => createStarterWebsite(tx, { businessId, requestedBy, themeKey })),
+      ).rejects.toMatchObject({ code: 'forbidden' });
+    }
+    await expect(
+      t.asService((tx) =>
+        createStarterWebsite(tx, { businessId, requestedBy: f.staff.operator, themeKey, paletteKey: 'no-such-palette' }),
+      ),
+    ).rejects.toMatchObject({ code: 'invalid' });
+    const { rows } = await t.admin.query('select 1 from public.websites where business_id = $1', [businessId]);
+    expect(rows).toEqual([]);
   });
 });
 

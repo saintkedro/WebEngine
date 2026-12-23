@@ -134,6 +134,9 @@ export interface ProjectRow {
   closedAt: Date | null;
   templateKey: string;
   templateVersion: number;
+  prospectName: string | null;
+  prospectEmail: string | null;
+  prospectPhone: string | null;
 }
 
 /** Staff view of a project with its current stage. */
@@ -141,7 +144,8 @@ export async function getProject(tx: Sql, projectId: string): Promise<ProjectRow
   const { rows } = await tx.query<Record<string, unknown>>(
     `select p.id, p.reference, p.title, p.business_id, s.key as stage_key, s.name as stage_name,
             s.client_label, s.spine, p.owner_user_id, p.on_hold, p.funded_at, p.funding_mode,
-            p.closed_at, t.key as template_key, v.version as template_version
+            p.closed_at, t.key as template_key, v.version as template_version,
+            p.prospect_name, p.prospect_email::text as prospect_email, p.prospect_phone
        from public.projects p
        join public.workflow_stages s on s.id = p.current_stage_id
        join public.workflow_template_versions v on v.id = p.template_version_id
@@ -167,7 +171,64 @@ export async function getProject(tx: Sql, projectId: string): Promise<ProjectRow
     closedAt: (r.closed_at as Date | null) ?? null,
     templateKey: r.template_key as string,
     templateVersion: Number(r.template_version),
+    prospectName: (r.prospect_name as string | null) ?? null,
+    prospectEmail: (r.prospect_email as string | null) ?? null,
+    prospectPhone: (r.prospect_phone as string | null) ?? null,
   };
+}
+
+export interface ProjectListRow {
+  id: string;
+  reference: string;
+  title: string;
+  templateKey: string;
+  templateName: string;
+  stageName: string;
+  spine: string;
+  businessId: string | null;
+  businessName: string | null;
+  prospectName: string | null;
+  ownerName: string | null;
+  onHold: boolean;
+  fundedAt: Date | null;
+  closedAt: Date | null;
+  createdAt: Date;
+}
+
+/** Staff project queue, newest first. Open projects only unless includeClosed is set. */
+export async function listProjects(tx: Sql, options: { includeClosed?: boolean; limit?: number } = {}): Promise<ProjectListRow[]> {
+  const { rows } = await tx.query<Record<string, unknown>>(
+    `select p.id, p.reference, p.title, t.key as template_key, t.name as template_name, s.name as stage_name,
+            s.spine, p.business_id, b.display_name as business_name, p.prospect_name,
+            sp.display_name as owner_name, p.on_hold, p.funded_at, p.closed_at, p.created_at
+       from public.projects p
+       join public.workflow_stages s on s.id = p.current_stage_id
+       join public.workflow_template_versions v on v.id = p.template_version_id
+       join public.workflow_templates t on t.id = v.template_id
+       left join public.businesses b on b.id = p.business_id
+       left join public.staff_profiles sp on sp.user_id = p.owner_user_id
+      where $1::boolean or p.closed_at is null
+      order by p.created_at desc
+      limit $2`,
+    [options.includeClosed ?? false, Math.min(Math.max(options.limit ?? 100, 1), 500)],
+  );
+  return rows.map((r) => ({
+    id: r.id as string,
+    reference: r.reference as string,
+    title: r.title as string,
+    templateKey: r.template_key as string,
+    templateName: r.template_name as string,
+    stageName: r.stage_name as string,
+    spine: r.spine as string,
+    businessId: (r.business_id as string | null) ?? null,
+    businessName: (r.business_name as string | null) ?? null,
+    prospectName: (r.prospect_name as string | null) ?? null,
+    ownerName: (r.owner_name as string | null) ?? null,
+    onHold: r.on_hold as boolean,
+    fundedAt: (r.funded_at as Date | null) ?? null,
+    closedAt: (r.closed_at as Date | null) ?? null,
+    createdAt: r.created_at as Date,
+  }));
 }
 
 export interface TimelineEntry {

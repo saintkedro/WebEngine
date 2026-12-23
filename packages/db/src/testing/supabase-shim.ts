@@ -12,9 +12,12 @@ create role service_role nologin noinherit bypassrls;
 create schema auth;
 grant usage on schema auth to anon, authenticated, service_role;
 
+-- Supabase leaves email_confirmed_at null until the address is verified. Test users are
+-- confirmed by default; tests set it to null to exercise unconfirmed accounts.
 create table auth.users (
   id uuid primary key default gen_random_uuid(),
   email text unique,
+  email_confirmed_at timestamptz default now(),
   created_at timestamptz not null default now()
 );
 

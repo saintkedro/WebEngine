@@ -29,7 +29,6 @@ const ANON_EXECUTABLE = new Set([
 /** private.* functions signed-in users may execute. Each enforces its own checks. */
 const AUTHENTICATED_EXECUTABLE = new Set([
   ...ANON_EXECUTABLE,
-  'create_business_for_current_user',
   'effective_entitlement',
   'end_impersonation',
   'log_audit',
@@ -48,6 +47,11 @@ const AUTHENTICATED_EXECUTABLE = new Set([
   'record_project_approval',
   'set_project_owner',
   'transition_project',
+  // Provisioning (migration 0011). Staff functions check the role; acceptance uses auth.users.
+  'accept_my_invitations',
+  'provision_business',
+  'record_invitation_delivery',
+  'reissue_owner_invitation',
 ]);
 
 let t: TestDatabase;

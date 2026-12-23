@@ -492,3 +492,74 @@
   margin: 0;
   padding-left: 1.25rem;
 }
+
+/* EDS Admin: projects and provisioning */
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--eds-space-4);
+}
+
+.select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 var(--eds-space-3);
+  border: 1px solid var(--eds-color-border-strong, var(--eds-color-border));
+  border-radius: var(--eds-radius-md);
+  background: var(--eds-color-bg);
+  color: var(--eds-color-text);
+  font: inherit;
+}
+
+.designGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: var(--eds-space-3);
+}
+
+.designCard {
+  display: grid;
+  gap: var(--eds-space-2);
+  margin: 0;
+  padding: var(--eds-space-3);
+  border: 1px solid var(--eds-color-border);
+  border-radius: var(--eds-radius-md);
+}
+
+.designCard legend {
+  padding: 0 var(--eds-space-1);
+  font-weight: var(--eds-weight-bold);
+}
+
+.summaryList {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) 1fr;
+  gap: var(--eds-space-2) var(--eds-space-4);
+  margin: 0;
+}
+
+.summaryList dt {
+  color: var(--eds-color-text-muted);
+  font-size: var(--eds-text-sm);
+}
+
+.summaryList dd {
+  margin: 0;
+}
+
+.timeline {
+  display: grid;
+  gap: var(--eds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  display: grid;
+  grid-template-columns: minmax(9rem, max-content) 1fr;
+  gap: var(--eds-space-3);
+  padding-bottom: var(--eds-space-2);
+  border-bottom: 1px solid var(--eds-color-border);
+  font-size: var(--eds-text-sm);
+}

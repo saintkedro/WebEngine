@@ -3,8 +3,8 @@
 import { useActionState, useState, useTransition } from 'react';
 import { Alert, Button, Field, Input, Stack } from '@eds/ui';
 import {
+  setPasswordAction,
   signInAction,
-  signUpAction,
   startTotpEnrollmentAction,
   verifyTotpAction,
   type EnrollmentState,
@@ -32,23 +32,20 @@ export function SignInForm() {
   );
 }
 
-export function SignUpForm() {
-  const [state, action, pending] = useActionState<FormState, FormData>(signUpAction, {});
-  if (state.message) {
-    return <Alert tone="success" title="Almost there">{state.message}</Alert>;
-  }
+export function SetPasswordForm() {
+  const [state, action, pending] = useActionState<FormState, FormData>(setPasswordAction, {});
   return (
     <form action={action}>
       <Stack gap={4}>
         {state.error && <Alert tone="critical">{state.error}</Alert>}
-        <Field label="Email address" required>
-          {(c) => <Input {...c} name="email" type="email" autoComplete="email" />}
-        </Field>
-        <Field label="Password" hint="At least 10 characters" required>
+        <Field label="New password" hint="At least 10 characters" required>
           {(c) => <Input {...c} name="password" type="password" autoComplete="new-password" minLength={10} />}
         </Field>
+        <Field label="Repeat the password" required>
+          {(c) => <Input {...c} name="confirm" type="password" autoComplete="new-password" minLength={10} />}
+        </Field>
         <Button type="submit" loading={pending} fullWidth>
-          Create account
+          Save password and continue
         </Button>
       </Stack>
     </form>

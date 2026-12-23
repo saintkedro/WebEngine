@@ -73,6 +73,16 @@ export async function loadIdentity(tx: Sql, userId: string): Promise<Identity> {
   };
 }
 
+/**
+ * Accepts the open invitations addressed to the signed-in user's confirmed email address and
+ * returns how many were accepted. Runs inside withActor for that user; the database matches the
+ * address from auth.users, never from anything the caller sends.
+ */
+export async function acceptMyInvitations(tx: Sql): Promise<number> {
+  const { rows } = await tx.query<{ accepted: number }>('select private.accept_my_invitations() as accepted');
+  return Number(rows[0]?.accepted ?? 0);
+}
+
 export function requireStaff(identity: Identity, capability: StaffCapability): StaffRole {
   if (!staffCan(identity.staffRole, capability)) {
     throw new AccessDeniedError(`Staff capability required: ${capability}`);

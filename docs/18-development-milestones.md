@@ -193,11 +193,11 @@ The master instruction defines twelve specialist roles. Actual staffing is unkno
 3. Phase 1 implementation plan with increments of one to two weeks, each ending in a demonstrable, tested change.
 4. Recruit pilot candidates and design reviewers early, since they gate Phases 3 and 9.
 
-### Current next steps (21 December 2026)
+### Current next steps (23 December 2026)
 
-1. Review and approve Phase 3 step 1 (ADR-0009 and these documentation updates).
-2. Phase 3 step 2: workflow spine. Doc 04 is revised with the migration in that step.
-3. Before step 3: add the Supabase `service_role` key to the local environment for invitations; decide D-56.
+1. Steps 1 (ADR-0009) and 2 (workflow spine) are built. Step 3 (provisioning, migration 0011) is built and awaiting review; D-56 is decided (early provisioning allowed, audited).
+2. To send invitation emails: add `SUPABASE_SERVICE_ROLE_KEY` to the server environment, disable sign-ups in the Supabase project, set the "Invite user" email template link to `{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=invite`, and allow the app host's `/auth/callback` as a redirect URL (doc 10, Provisioning). Until then invitations are recorded, not sent.
+3. Phase 3 step 4 (dashboard shell: modules, timeline, approvals) starts once step 3 is approved; decide D-57 before it.
 4. Before steps 5 and 6: resolve D-52 (bundle serving and retention); create the EDS Resend account and verify the sending domain (until then the outbox is used).
 5. Before the EDS website consumes the engine: resolve D-49, D-54 and D-58 (D-50 is answered: static HTML, CSS and JavaScript calling the engine from the browser).
 6. Complete the Phase 2 human review items.

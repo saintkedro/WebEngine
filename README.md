@@ -4,9 +4,16 @@ The production and delivery engine of Everyday Digital Services (EDS, everydaydi
 
 > Your Business. Your Website. Your Digital Future.
 
-## Status: Phase 3 (client delivery and Website Manager) approved, step 1 in review
+## Status: Phase 3 (client delivery and Website Manager) in progress, step 3 in review
 
-The planning documents were approved. Phase 1 (foundations) is committed. Phase 2 (theme system) was approved by the product owner on 21 December 2026; its human review items (design review of each theme, keyboard and screen-reader review, throttled-device performance run) remain open. Phase 3 is approved and re-baselined by [ADR-0009](docs/decisions/0009-product-direction-and-delivery-workflow.md); step 1 (decision record and documentation) is awaiting review. See [docs/18-development-milestones.md](docs/18-development-milestones.md).
+The planning documents were approved. Phase 1 (foundations) is committed. Phase 2 (theme system) was approved by the product owner on 21 December 2026; its human review items (design review of each theme, keyboard and screen-reader review, throttled-device performance run) remain open. Phase 3 is approved and re-baselined by [ADR-0009](docs/decisions/0009-product-direction-and-delivery-workflow.md): step 1 (decision record), step 2 (workflow spine) and step 3 (provisioning) are built; step 3 is awaiting review. See [docs/18-development-milestones.md](docs/18-development-milestones.md).
+
+**Phase 3 so far:**
+
+- Workflow spine: versioned workflow templates (launch package, custom website) and projects with database-enforced, audited transitions, the Funded gate, tasks and approvals.
+- Provisioning in EDS Admin (Projects): staff create a project, provision the client's business, create a starter website in the theme and palette they choose, and invite the owner. Allowed before funding as an audited staff action (D-56). Owners accept by following their invitation link and choosing a password.
+- Public sign-up removed; self-service business creation dropped from the database.
+- Invitation emails are sent through Supabase Auth only when `SUPABASE_SERVICE_ROLE_KEY` is set on the server; otherwise invitations are recorded and shown as not sent. The Supabase project settings this needs are in [doc 10, Provisioning](docs/10-production-workflow.md).
 
 **Phase 1:**
 
@@ -88,7 +95,7 @@ Non-negotiable rules carried through every document:
 | `apps/web` | Next.js app serving the public theme showcase, Website Manager, EDS Admin, the preview host and (from Phase 3) tenant sites, routed by hostname. The offer's sales page lives on the EDS website ([ADR-0009](docs/decisions/0009-product-direction-and-delivery-workflow.md)) |
 | `packages/db` | Database interface, actor context (`withActor`), postgres.js and PGlite adapters, test harness |
 | `packages/domain-pricing` | Money, price calculation, catalogue and price-version service |
-| `packages/domain-workflow` | Workflow templates (launch package, custom website), template sync, projects, tasks, approvals |
+| `packages/domain-workflow` | Workflow templates (launch package, custom website), template sync, projects, tasks, approvals, provisioning and owner invitations |
 | `packages/domain-entitlements` | Effective entitlements and feature gates |
 | `packages/domain-identity` | Role model, capabilities, identity loading |
 | `packages/observability` | Structured JSON logging with request correlation and redaction |
@@ -107,4 +114,4 @@ Non-negotiable rules carried through every document:
 
 ## Approval gate
 
-Each phase starts only on written approval, and Phase 3 proceeds step by step: each step is reviewed before the next begins. Phase 3 step 2 (the workflow spine) starts once step 1 is approved. The Phase 2 human review items stay open until they are completed and reported.
+Each phase starts only on written approval, and Phase 3 proceeds step by step: each step is reviewed before the next begins. Phase 3 step 4 (dashboard shell) starts once step 3 (provisioning) is approved. The Phase 2 human review items stay open until they are completed and reported.

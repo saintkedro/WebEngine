@@ -19,6 +19,7 @@
     "@eds/domain-identity": "*",
     "@eds/domain-pricing": "*",
     "@eds/domain-themes": "*",
+    "@eds/domain-workflow": "*",
     "@eds/observability": "*",
     "@eds/theme-kit": "*",
     "@eds/theme-registry": "*",

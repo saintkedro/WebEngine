@@ -3,8 +3,9 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { acceptMyInvitations } from '@eds/domain-identity';
 import { createLogger } from '@eds/observability';
-import { hostConfig, originFor } from './env.ts';
+import { runAs } from './db.server.ts';
 import { createSupabaseServerClient } from './supabase.server.ts';
 
 export interface FormState {
@@ -19,10 +20,12 @@ const credentials = z.object({
   password: z.string().min(1).max(200),
 });
 
-const newAccount = z.object({
-  email: z.email().max(254),
-  password: z.string().min(10, 'Use at least 10 characters').max(200),
-});
+const newPassword = z
+  .object({
+    password: z.string().min(10, 'Use at least 10 characters').max(200),
+    confirm: z.string().max(200),
+  })
+  .refine((v) => v.password === v.confirm, { message: 'The two passwords do not match' });
 
 const NOT_CONFIGURED: FormState = { error: 'Sign-in is not available in this environment yet.' };
 
@@ -44,35 +47,42 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
   const supabase = await createSupabaseServerClient();
   if (!supabase) return NOT_CONFIGURED;
 
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
     log.warn('sign_in_failed', { request_id: await requestId(), surface: where, reason: error.code });
     return { error: 'The email address or password is incorrect.' };
   }
+  // An invitation to an address that already had an account is accepted here.
+  if (where === 'app' && data.user) {
+    try {
+      await runAs({ kind: 'user', userId: data.user.id, aal: 'aal1' }, acceptMyInvitations);
+    } catch (acceptError) {
+      log.error('invitation_accept_failed', {
+        request_id: await requestId(),
+        error: acceptError instanceof Error ? acceptError.message : String(acceptError),
+      });
+    }
+  }
   redirect('/');
 }
 
-export async function signUpAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  if ((await surface()) !== 'app') return { error: 'Sign-up is not available here.' };
-
-  const parsed = newAccount.safeParse({ email: formData.get('email'), password: formData.get('password') });
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? 'Check your details and try again.' };
-  }
+/** Sets the password of the signed-in user: invited owners choose one after following their link. */
+export async function setPasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  if ((await surface()) !== 'app') return { error: 'Not available here.' };
+  const parsed = newPassword.safeParse({ password: formData.get('password'), confirm: formData.get('confirm') });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Check your password and try again.' };
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) return NOT_CONFIGURED;
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims?.claims?.sub) redirect('/sign-in');
 
-  const { error } = await supabase.auth.signUp({
-    ...parsed.data,
-    options: { emailRedirectTo: `${originFor(hostConfig().appHost)}/auth/callback` },
-  });
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) {
-    log.warn('sign_up_failed', { request_id: await requestId(), reason: error.code });
-    return { error: 'We could not create your account. Please try again.' };
+    log.warn('set_password_failed', { request_id: await requestId(), reason: error.code });
+    return { error: 'We could not save that password. Try a different one.' };
   }
-  // Same response whether or not the address already has an account.
-  return { message: 'Check your email for a link to confirm your account.' };
+  redirect('/?welcome=1');
 }
 
 export async function signOutAction(): Promise<void> {

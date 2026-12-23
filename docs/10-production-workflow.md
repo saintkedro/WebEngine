@@ -107,7 +107,21 @@ Notes:
 | 14 | Customer notification | `published` | System | Email and in-app | Notification |
 | 15 | Customer handover | `handover_complete` | System, support | Guided tour, documentation, ownership statement, handover checklist (deliverables, export available, domain status, sign-off) | Delivered project, moves to care |
 
-Under ADR-0009, step 1 (account creation through invitation) normally follows payment verification (step 6), because automatic provisioning runs on the Funded gate. The earlier text allowed onboarding (steps 3 to 5) to start before payment if EDS chose; whether staff may provision early for that purpose is open (D-56). **Generation and publication never start before payment verification**; this is now the Funded gate, **[Confirmed, ADR-0009]** and enforced in the database transition rules.
+Under ADR-0009, step 1 (account creation through invitation) normally follows payment verification (step 6), because automatic provisioning runs on the Funded gate. **D-56 decided (23 Dec 2026):** staff may also provision early, as an audited staff action, so onboarding can start before payment; the `business_provisioned` event and the audit record mark it `early`. **Generation and publication never start before payment verification**; this is now the Funded gate, **[Confirmed, ADR-0009]** and enforced in the database transition rules.
+
+### Provisioning (implemented, Phase 3 step 3)
+
+Provisioning is a staff action in EDS Admin (Projects). After Phase 6 the same steps run on verified payment.
+
+1. **Project.** An operator creates the project (`launch_package` or `custom_website`) and is its accountable owner, or opens an existing project.
+2. **Business.** `provision_business` creates the client's business (status `prospect`, no members yet), links it to the project once and records the owner invitation. Staff choose the industry, business name, web name (slug) and contact details.
+3. **Starter website.** Staff choose an Essential theme for the industry and one of its palettes; the server creates the draft from the industry blueprint. Every section starts unapproved, so nothing can be published by accident. If this step fails, the project page offers to create it again.
+4. **Invitation.** When the server holds the Supabase service role key (`SUPABASE_SERVICE_ROLE_KEY`), Supabase Auth creates the owner's account and emails the link, and the outcome is recorded (`sent`, `existing_account` or `failed`). Without the key the invitation is **recorded, not sent**, and EDS Admin says so; nothing pretends an email went out. Staff can resend, or replace the invitation with a corrected address and a reason, until the owner joins. Invitations expire after 14 days; a send extends that.
+5. **Acceptance.** The link lands on `/auth/callback` on the app host, which verifies it, signs the owner in, accepts every open invitation for that **confirmed** address and asks the owner to choose a password (`/welcome`). An address that already had an account is connected at its next sign-in. The owner meets a working starter website, not an empty dashboard.
+
+Provisioning does not move the project between stages; stage changes stay with `transition_project` and its rules.
+
+Supabase project settings this needs (outside the code): sign-ups disabled; the "Invite user" email template's link set to `{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=invite`; and the app host's `/auth/callback` in the allowed redirect URLs.
 
 ## 2a. Custom website template (ADR-0009)
 

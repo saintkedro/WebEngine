@@ -31,18 +31,17 @@ async function createTenant(t: TestDatabase, label: string): Promise<TenantFixtu
   const viewer = await t.createAuthUser(`viewer-${label}@example.test`);
   const pendingInvitee = await t.createAuthUser(`pending-${label}@example.test`);
 
-  const businessId = await t.asUser(owner, async (tx) => {
-    const { rows } = await tx.query<{ id: string }>(
-      'select private.create_business_for_current_user($1, $2) as id',
-      [`Business ${label.toUpperCase()}`, `business-${label}`],
-    );
-    return rows[0]!.id;
-  });
+  const { rows: created } = await t.admin.query<{ id: string }>(
+    'insert into public.businesses (display_name, slug, created_by) values ($1, $2, $3) returning id',
+    [`Business ${label.toUpperCase()}`, `business-${label}`, owner],
+  );
+  const businessId = created[0]!.id;
 
   await t.admin.query(
     `insert into public.business_memberships (business_id, user_id, role, invited_by, accepted_at)
-     values ($1, $2, 'editor', $5, now()), ($1, $3, 'viewer', $5, now()), ($1, $4, 'viewer', $5, null)`,
-    [businessId, editor, viewer, pendingInvitee, owner],
+     values ($1, $6, 'owner', $6, now()), ($1, $2, 'editor', $5, now()), ($1, $3, 'viewer', $5, now()),
+            ($1, $4, 'viewer', $5, null)`,
+    [businessId, editor, viewer, pendingInvitee, owner, owner],
   );
 
   return { businessId, owner, editor, viewer, pendingInvitee };

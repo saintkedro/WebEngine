@@ -283,6 +283,8 @@ describe('catalogue visibility', () => {
 
 describe('audit trail', () => {
   it('owners read their own audit events only; editors read none', async () => {
+    await t.asUser(f.tenantA.owner, (tx) => tx.query(`select private.log_audit('business.note', $1)`, [f.tenantA.businessId]));
+    await t.asUser(f.tenantB.owner, (tx) => tx.query(`select private.log_audit('business.note', $1)`, [f.tenantB.businessId]));
     const ownerEvents = await t.asUser(f.tenantA.owner, (tx) =>
       rows<{ business_id: string }>(tx, 'select business_id from audit.audit_events'),
     );
@@ -315,7 +317,7 @@ describe('audit trail', () => {
       rows<{ actor_user_id: string; actor_type: string }>(
         tx,
         `select actor_user_id, actor_type from audit.audit_events
-          where action = 'business.create' and business_id = $1`,
+          where action = 'business.note' and business_id = $1`,
         [f.tenantA.businessId],
       ),
     );

@@ -33,6 +33,14 @@ export default async function AdminDashboard() {
             <SignOutButton />
           </Inline>
 
+          {staffCan(role, 'production.manage') && (
+            <Card title="Projects">
+              <p>
+                Create client projects, provision businesses and invite owners. <Link href="/projects">Open projects</Link>
+              </p>
+            </Card>
+          )}
+
           {staffCan(role, 'catalogue.manage') && (
             <Card title="Pricing and commercial settings">
               <p>

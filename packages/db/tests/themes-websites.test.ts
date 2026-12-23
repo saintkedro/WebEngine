@@ -410,10 +410,11 @@ describe('website content isolation', () => {
   });
 
   it('removes content with the website\'s business', async () => {
-    const lonely = await t.createAuthUser('lonely@example.test');
-    const businessId = await t.asUser(lonely, async (tx) =>
-      (await rows<{ id: string }>(tx, `select private.create_business_for_current_user('Lonely', 'lonely') as id`))[0]!.id,
+    const [lonely] = await rows<{ id: string }>(
+      t.admin,
+      `insert into public.businesses (display_name, slug) values ('Lonely', 'lonely') returning id`,
     );
+    const businessId = lonely!.id;
     await createWebsite(businessId, essentialVersion);
     const [site] = await rows<{ id: string }>(t.admin, 'select id from public.websites where business_id = $1', [businessId]);
     await t.admin.query(
