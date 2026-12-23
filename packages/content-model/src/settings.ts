@@ -7,7 +7,10 @@ import { imageRef } from './common.ts';
 export const KEY = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 export const keySchema = z.string().regex(KEY).max(48);
 /** Industry keys follow the database convention (lower-case with underscores). */
-export const industryKeySchema = z.string().regex(/^[a-z][a-z0-9_]*$/).max(48);
+export const industryKeySchema = z
+  .string()
+  .regex(/^[a-z][a-z0-9_]*$/)
+  .max(48);
 
 export const HEX_COLOUR = /^#[0-9a-fA-F]{6}$/;
 export const hexColour = z.string().regex(HEX_COLOUR, 'Use a six-digit hex colour such as #1a73e8');

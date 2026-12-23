@@ -1,5 +1,11 @@
 import type { ReactNode } from 'react';
-import { hasText, type Cta, type ImageRef, type LinkTarget, type SectionType } from '@eds/content-model';
+import {
+  hasText,
+  type Cta,
+  type ImageRef,
+  type LinkTarget,
+  type SectionType,
+} from '@eds/content-model';
 import type { RenderContext } from './types.ts';
 
 // Building blocks shared by every section renderer.
@@ -86,7 +92,11 @@ export function TextLink({
   const link = resolveLink(target, ctx);
   if (!link) return null;
   return (
-    <a className="eds-link" href={link.href} {...(link.external ? { rel: 'noopener noreferrer' } : {})}>
+    <a
+      className="eds-link"
+      href={link.href}
+      {...(link.external ? { rel: 'noopener noreferrer' } : {})}
+    >
       {children}
     </a>
   );
@@ -109,7 +119,9 @@ export function ImageSlot({
   const media = ctx.media(image);
   const alt = image.decorative ? '' : image.alt;
   if (media) {
-    const focal = image.focal ? { objectPosition: `${image.focal.x * 100}% ${image.focal.y * 100}%` } : undefined;
+    const focal = image.focal
+      ? { objectPosition: `${image.focal.x * 100}% ${image.focal.y * 100}%` }
+      : undefined;
     return (
       // Width and height come from the media record, so the browser reserves space.
       <img
@@ -200,28 +212,46 @@ export function CardGrid({
 }): ReactNode {
   return (
     <ul className={`eds-cards eds-cards--${layout}`}>
-      {items.map((item, index) => (
-        <li key={item.key} className="eds-card">
-          {item.image ? (
-            <div className="eds-card__media">
-              <ImageSlot image={item.image} ctx={ctx} sizes="(min-width: 60rem) 33vw, 100vw" />
+      {items.map((item, index) => {
+        const chips = (item.meta ?? []).filter(hasText);
+        const hasFooter = hasText(item.price) || Boolean(item.cta);
+        return (
+          <li key={item.key} className="eds-card">
+            {item.image ? (
+              <div className="eds-card__media">
+                <ImageSlot image={item.image} ctx={ctx} sizes="(min-width: 60rem) 33vw, 100vw" />
+              </div>
+            ) : null}
+            <div className="eds-card__body">
+              {item.badge ? <p className="eds-badge">{item.badge}</p> : null}
+              <h3 className="eds-card__title">
+                {numbered ? (
+                  <span className="eds-card__number" aria-hidden="true">
+                    {index + 1}
+                  </span>
+                ) : null}
+                <span>{item.title}</span>
+              </h3>
+              {hasText(item.body) ? <p className="eds-card__text">{item.body}</p> : null}
+              {chips.length > 0 ? (
+                <div className="eds-card__chips">
+                  {chips.map((line) => (
+                    <span key={line} className="eds-chip">
+                      {line}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+              {hasFooter ? (
+                <div className="eds-card__footer">
+                  {hasText(item.price) ? <p className="eds-price">{item.price}</p> : null}
+                  <CtaLink cta={item.cta} ctx={ctx} kind="secondary" />
+                </div>
+              ) : null}
             </div>
-          ) : null}
-          <div className="eds-card__body">
-            {item.badge ? <p className="eds-badge">{item.badge}</p> : null}
-            <h3 className="eds-card__title">
-              {numbered ? <span className="eds-card__number" aria-hidden="true">{index + 1}</span> : null}
-              {item.title}
-            </h3>
-            {hasText(item.body) ? <p className="eds-card__text">{item.body}</p> : null}
-            {(item.meta ?? []).filter(hasText).map((line) => (
-              <p key={line} className="eds-card__meta">{line}</p>
-            ))}
-            {hasText(item.price) ? <p className="eds-price">{item.price}</p> : null}
-            <CtaLink cta={item.cta} ctx={ctx} kind="secondary" />
-          </div>
-        </li>
-      ))}
+          </li>
+        );
+      })}
     </ul>
   );
 }

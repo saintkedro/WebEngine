@@ -47,5 +47,7 @@ const WHITE = '#ffffff';
 
 /** The text colour (near-black or white) that reads best on a background. */
 export function readableOn(background: string): string {
-  return contrastRatio(background, WHITE) >= contrastRatio(background, NEAR_BLACK) ? WHITE : NEAR_BLACK;
+  return contrastRatio(background, WHITE) >= contrastRatio(background, NEAR_BLACK)
+    ? WHITE
+    : NEAR_BLACK;
 }

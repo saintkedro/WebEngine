@@ -1,6 +1,12 @@
 import { ENGINE_VERSION } from './common.ts';
 import { requiredSectionTypes, isIndustryKey } from './blueprints.ts';
-import type { ColourPalette, FontPairing, SectionSupport, ThemeManifest, ThemeTier } from './manifest.ts';
+import type {
+  ColourPalette,
+  FontPairing,
+  SectionSupport,
+  ThemeManifest,
+  ThemeTier,
+} from './manifest.ts';
 import { themeManifest } from './manifest.ts';
 import { SECTIONS, sectionTypesForIndustry, type SectionType } from './sections.ts';
 import type { ButtonShape, Density, HeaderStyle } from './settings.ts';
@@ -46,7 +52,8 @@ export function createManifest(input: ManifestInput): ThemeManifest {
   for (const type of industryTypes) {
     const excluded = new Set(input.withoutVariants?.[type] ?? []);
     const variants = (SECTIONS[type].variants as readonly string[]).filter((v) => !excluded.has(v));
-    if (variants.length === 0) throw new Error(`Theme ${input.key} excludes every variant of ${type}`);
+    if (variants.length === 0)
+      throw new Error(`Theme ${input.key} excludes every variant of ${type}`);
     const wanted = input.defaultVariants?.[type];
     const defaultVariant = wanted && variants.includes(wanted) ? wanted : variants[0]!;
     sections[type] = { variants, defaultVariant, fallbackVariant: defaultVariant };

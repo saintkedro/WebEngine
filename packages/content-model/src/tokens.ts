@@ -106,18 +106,31 @@ function pickFonts(manifest: ThemeManifest, key: string | undefined): FontPairin
   );
 }
 
-function offered<T extends string>(offeredValues: readonly T[], requested: T | undefined, fallback: T): T {
+function offered<T extends string>(
+  offeredValues: readonly T[],
+  requested: T | undefined,
+  fallback: T,
+): T {
   return requested !== undefined && offeredValues.includes(requested) ? requested : fallback;
 }
 
 /** Resolves brand and display settings under a theme into CSS custom properties. */
-export function resolveTokens(manifest: ThemeManifest, brandInput: unknown, displayInput: unknown): ResolvedTheme {
+export function resolveTokens(
+  manifest: ThemeManifest,
+  brandInput: unknown,
+  displayInput: unknown,
+): ResolvedTheme {
   const brand = readBrandSettings(brandInput);
   const display = readDisplaySettings(displayInput);
   const notes: string[] = [];
 
-  if (brand.paletteKey !== undefined && !manifest.palettes.some((p) => p.key === brand.paletteKey)) {
-    notes.push(`Palette "${brand.paletteKey}" is not offered by this theme; the default palette is used.`);
+  if (
+    brand.paletteKey !== undefined &&
+    !manifest.palettes.some((p) => p.key === brand.paletteKey)
+  ) {
+    notes.push(
+      `Palette "${brand.paletteKey}" is not offered by this theme; the default palette is used.`,
+    );
   }
   const palette = pickPalette(manifest, brand.paletteKey);
   let { primary, accent } = palette.colours;
@@ -187,11 +200,23 @@ export function validateBrandSettings(
   display: Partial<DisplaySettings> = {},
 ): SettingsIssue[] {
   const issues: SettingsIssue[] = [];
-  if (brand.paletteKey !== undefined && !manifest.palettes.some((p) => p.key === brand.paletteKey)) {
-    issues.push({ field: 'paletteKey', message: 'Choose one of the colour palettes this theme offers.' });
+  if (
+    brand.paletteKey !== undefined &&
+    !manifest.palettes.some((p) => p.key === brand.paletteKey)
+  ) {
+    issues.push({
+      field: 'paletteKey',
+      message: 'Choose one of the colour palettes this theme offers.',
+    });
   }
-  if (brand.fontPairingKey !== undefined && !manifest.fontPairings.some((f) => f.key === brand.fontPairingKey)) {
-    issues.push({ field: 'fontPairingKey', message: 'Choose one of the font pairings this theme offers.' });
+  if (
+    brand.fontPairingKey !== undefined &&
+    !manifest.fontPairings.some((f) => f.key === brand.fontPairingKey)
+  ) {
+    issues.push({
+      field: 'fontPairingKey',
+      message: 'Choose one of the font pairings this theme offers.',
+    });
   }
   if (brand.customColours) {
     if (!manifest.customisation.customColours) {
@@ -240,18 +265,29 @@ export function convertSettingsForTheme(
 
   if (brand.paletteKey !== undefined) {
     if (target.palettes.some((p) => p.key === brand.paletteKey)) next.paletteKey = brand.paletteKey;
-    else notes.push(`The palette "${brand.paletteKey}" is not offered by ${target.name}; its default palette is used.`);
+    else
+      notes.push(
+        `The palette "${brand.paletteKey}" is not offered by ${target.name}; its default palette is used.`,
+      );
   }
   if (brand.fontPairingKey !== undefined) {
-    if (target.fontPairings.some((f) => f.key === brand.fontPairingKey)) next.fontPairingKey = brand.fontPairingKey;
-    else notes.push(`The font pairing "${brand.fontPairingKey}" is not offered by ${target.name}; its default is used.`);
+    if (target.fontPairings.some((f) => f.key === brand.fontPairingKey))
+      next.fontPairingKey = brand.fontPairingKey;
+    else
+      notes.push(
+        `The font pairing "${brand.fontPairingKey}" is not offered by ${target.name}; its default is used.`,
+      );
   }
   if (brand.customColours) {
     const palette = pickPalette(target, next.paletteKey);
     if (!target.customisation.customColours) {
-      notes.push(`${target.name} does not allow custom colours; your colours were not carried over.`);
+      notes.push(
+        `${target.name} does not allow custom colours; your colours were not carried over.`,
+      );
     } else if (checkCustomColours(palette, brand.customColours).length > 0) {
-      notes.push(`Your custom colours are not readable enough on ${target.name}; its palette colours are used.`);
+      notes.push(
+        `Your custom colours are not readable enough on ${target.name}; its palette colours are used.`,
+      );
     } else {
       next.customColours = brand.customColours;
     }
@@ -261,15 +297,24 @@ export function convertSettingsForTheme(
   const nextDisplay: DisplaySettings = { themeHiddenSectionIds: display.themeHiddenSectionIds };
   if (display.headerStyle !== undefined) {
     if (c.headerStyles.includes(display.headerStyle)) nextDisplay.headerStyle = display.headerStyle;
-    else notes.push(`${target.name} does not offer the "${display.headerStyle}" header; its default is used.`);
+    else
+      notes.push(
+        `${target.name} does not offer the "${display.headerStyle}" header; its default is used.`,
+      );
   }
   if (display.density !== undefined) {
     if (c.densities.includes(display.density)) nextDisplay.density = display.density;
-    else notes.push(`${target.name} does not offer "${display.density}" spacing; its default is used.`);
+    else
+      notes.push(
+        `${target.name} does not offer "${display.density}" spacing; its default is used.`,
+      );
   }
   if (display.buttonShape !== undefined) {
     if (c.buttonShapes.includes(display.buttonShape)) nextDisplay.buttonShape = display.buttonShape;
-    else notes.push(`${target.name} does not offer "${display.buttonShape}" buttons; its default is used.`);
+    else
+      notes.push(
+        `${target.name} does not offer "${display.buttonShape}" buttons; its default is used.`,
+      );
   }
   return { brand: next, display: nextDisplay, notes };
 }

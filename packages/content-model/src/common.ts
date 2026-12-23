@@ -24,7 +24,9 @@ export const httpsUrl = z
   .refine((value) => {
     try {
       const url = new URL(value);
-      return url.protocol === 'https:' && url.hostname.includes('.') && !url.username && !url.password;
+      return (
+        url.protocol === 'https:' && url.hostname.includes('.') && !url.username && !url.password
+      );
     } catch {
       return false;
     }
@@ -75,29 +77,52 @@ export const hoursRow = z
     opens: clock.optional(),
     closes: clock.optional(),
   })
-  .refine((row) => row.closed || (row.opens !== undefined && row.closes !== undefined && row.opens < row.closes), {
-    message: 'Open days need an opening time before the closing time',
-  });
+  .refine(
+    (row) =>
+      row.closed || (row.opens !== undefined && row.closes !== undefined && row.opens < row.closes),
+    {
+      message: 'Open days need an opening time before the closing time',
+    },
+  );
 export type HoursRow = z.infer<typeof hoursRow>;
 
-export const SOCIAL_PLATFORMS = ['facebook', 'instagram', 'x', 'tiktok', 'youtube', 'linkedin', 'whatsapp'] as const;
+export const SOCIAL_PLATFORMS = [
+  'facebook',
+  'instagram',
+  'x',
+  'tiktok',
+  'youtube',
+  'linkedin',
+  'whatsapp',
+] as const;
 export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
 
 /** Rich text is a short list of typed blocks, never HTML. */
 export const richBlock = z.discriminatedUnion('type', [
   z.object({ type: z.literal('paragraph'), text: text(2000) }),
   z.object({ type: z.literal('heading'), text: text(120) }),
-  z.object({ type: z.literal('list'), ordered: z.boolean().default(false), items: z.array(text(300)).min(1).max(20) }),
+  z.object({
+    type: z.literal('list'),
+    ordered: z.boolean().default(false),
+    items: z.array(text(300)).min(1).max(20),
+  }),
 ]);
 export type RichBlock = z.infer<typeof richBlock>;
 
-export const items = <T extends z.ZodType>(schema: T, min: number, max: number) => z.array(schema).min(min).max(max);
+export const items = <T extends z.ZodType>(schema: T, min: number, max: number) =>
+  z.array(schema).min(min).max(max);
 
 /** Where a catalogue-driven section gets its items. */
 export const catalogueSource = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('all') }),
   z.object({ kind: z.literal('featured') }),
-  z.object({ kind: z.literal('category'), categoryKey: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(64) }),
+  z.object({
+    kind: z.literal('category'),
+    categoryKey: z
+      .string()
+      .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+      .max(64),
+  }),
 ]);
 export type CatalogueSource = z.infer<typeof catalogueSource>;
 

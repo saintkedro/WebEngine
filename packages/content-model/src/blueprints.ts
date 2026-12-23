@@ -51,7 +51,14 @@ const page = (
   title: string,
   sections: BlueprintSection[],
   kind: BlueprintPage['kind'] = 'standard',
-): BlueprintPage => ({ blueprintKey, kind, slug, title, navVisible: kind === 'standard', sections });
+): BlueprintPage => ({
+  blueprintKey,
+  kind,
+  slug,
+  title,
+  navVisible: kind === 'standard',
+  sections,
+});
 
 export const BLUEPRINTS: Record<IndustryKey, IndustryBlueprint> = {
   retail_fashion: {
@@ -60,17 +67,28 @@ export const BLUEPRINTS: Record<IndustryKey, IndustryBlueprint> = {
     primaryConversion: 'WhatsApp order or product enquiry',
     pages: [
       page('home', '', 'Home', [
-        req('hero'), opt('collection_showcase'), opt('featured_items'), opt('image_text'), req('whatsapp_order_cta'),
+        req('hero'),
+        opt('collection_showcase'),
+        opt('featured_items'),
+        opt('image_text'),
+        req('whatsapp_order_cta'),
       ]),
       page('about', 'about', 'About', [req('image_text'), opt('feature_list'), opt('cta_banner')]),
       page('products', 'products', 'Products', [req('category_tabs'), opt('cta_banner')]),
       page('lookbook', 'lookbook', 'Lookbook', [req('lookbook'), opt('gallery')]),
       page('contact', 'contact', 'Contact', [
-        req('contact_block'), req('contact_form'), opt('map_hours'), opt('social_links'),
+        req('contact_block'),
+        req('contact_form'),
+        opt('map_hours'),
+        opt('social_links'),
       ]),
-      page('landing', 'offer', 'Seasonal offer', [
-        req('landing_hero'), req('offer_details'), opt('benefits'), req('whatsapp_order_cta'),
-      ], 'landing'),
+      page(
+        'landing',
+        'offer',
+        'Seasonal offer',
+        [req('landing_hero'), req('offer_details'), opt('benefits'), req('whatsapp_order_cta')],
+        'landing',
+      ),
     ],
   },
   restaurants_food: {
@@ -78,16 +96,28 @@ export const BLUEPRINTS: Record<IndustryKey, IndustryBlueprint> = {
     name: 'Restaurants and Food',
     primaryConversion: 'Reservation or order enquiry, call',
     pages: [
-      page('home', '', 'Home', [req('hero'), opt('specials'), opt('image_text'), req('cta_banner')]),
+      page('home', '', 'Home', [
+        req('hero'),
+        opt('specials'),
+        opt('image_text'),
+        req('cta_banner'),
+      ]),
       page('about', 'about', 'About', [req('image_text'), opt('feature_list')]),
       page('menu', 'menu', 'Menu', [req('menu'), opt('cta_banner')]),
       page('gallery', 'gallery', 'Gallery', [req('food_gallery')]),
       page('contact', 'contact', 'Contact and reservations', [
-        req('contact_block'), req('reservation_form'), req('map_hours'), opt('social_links'),
+        req('contact_block'),
+        req('reservation_form'),
+        req('map_hours'),
+        opt('social_links'),
       ]),
-      page('landing', 'offer', 'Special offer', [
-        req('landing_hero'), req('offer_details'), opt('benefits'), req('landing_form'),
-      ], 'landing'),
+      page(
+        'landing',
+        'offer',
+        'Special offer',
+        [req('landing_hero'), req('offer_details'), opt('benefits'), req('landing_form')],
+        'landing',
+      ),
     ],
   },
   real_estate: {
@@ -95,16 +125,31 @@ export const BLUEPRINTS: Record<IndustryKey, IndustryBlueprint> = {
     name: 'Real Estate',
     primaryConversion: 'Property enquiry',
     pages: [
-      page('home', '', 'Home', [req('hero'), req('property_grid'), opt('feature_list'), req('cta_banner')]),
+      page('home', '', 'Home', [
+        req('hero'),
+        req('property_grid'),
+        opt('feature_list'),
+        req('cta_banner'),
+      ]),
       page('about', 'about', 'About and agents', [req('image_text'), req('agent_card')]),
-      page('properties', 'properties', 'Properties', [req('property_grid'), opt('property_enquiry_form')]),
+      page('properties', 'properties', 'Properties', [
+        req('property_grid'),
+        opt('property_enquiry_form'),
+      ]),
       page('featured', 'featured', 'Featured', [req('featured_items'), opt('gallery')]),
       page('contact', 'contact', 'Contact', [
-        req('contact_block'), req('property_enquiry_form'), opt('map_hours'), opt('social_links'),
+        req('contact_block'),
+        req('property_enquiry_form'),
+        opt('map_hours'),
+        opt('social_links'),
       ]),
-      page('landing', 'offer', 'Featured development', [
-        req('landing_hero'), req('offer_details'), opt('benefits'), req('landing_form'),
-      ], 'landing'),
+      page(
+        'landing',
+        'offer',
+        'Featured development',
+        [req('landing_hero'), req('offer_details'), opt('benefits'), req('landing_form')],
+        'landing',
+      ),
     ],
   },
   professional_services: {
@@ -112,16 +157,30 @@ export const BLUEPRINTS: Record<IndustryKey, IndustryBlueprint> = {
     name: 'Professional Services',
     primaryConversion: 'Consultation request',
     pages: [
-      page('home', '', 'Home', [req('hero'), req('service_list'), opt('image_text'), req('cta_banner')]),
+      page('home', '', 'Home', [
+        req('hero'),
+        req('service_list'),
+        opt('image_text'),
+        req('cta_banner'),
+      ]),
       page('about', 'about', 'About and team', [req('image_text'), req('team_profiles')]),
       page('services', 'services', 'Services', [req('service_list'), opt('faq')]),
-      page('portfolio', 'portfolio', 'Portfolio and credentials', [req('portfolio'), opt('credentials')]),
-      page('contact', 'contact', 'Contact and consultation', [
-        req('contact_block'), req('consultation_form'), opt('map_hours'),
+      page('portfolio', 'portfolio', 'Portfolio and credentials', [
+        req('portfolio'),
+        opt('credentials'),
       ]),
-      page('landing', 'offer', 'Consultation offer', [
-        req('landing_hero'), req('offer_details'), opt('benefits'), req('landing_form'),
-      ], 'landing'),
+      page('contact', 'contact', 'Contact and consultation', [
+        req('contact_block'),
+        req('consultation_form'),
+        opt('map_hours'),
+      ]),
+      page(
+        'landing',
+        'offer',
+        'Consultation offer',
+        [req('landing_hero'), req('offer_details'), opt('benefits'), req('landing_form')],
+        'landing',
+      ),
     ],
   },
   schools_education: {
@@ -129,18 +188,35 @@ export const BLUEPRINTS: Record<IndustryKey, IndustryBlueprint> = {
     name: 'Schools and Education',
     primaryConversion: 'Admission enquiry or application',
     pages: [
-      page('home', '', 'Home', [req('hero'), opt('feature_list'), req('programmes'), req('application_cta')]),
+      page('home', '', 'Home', [
+        req('hero'),
+        opt('feature_list'),
+        req('programmes'),
+        req('application_cta'),
+      ]),
       page('about', 'about', 'About', [req('image_text'), opt('staff_directory')]),
       page('programmes', 'programmes', 'Programmes and admissions', [
-        req('programmes'), req('admissions_steps'), opt('application_cta'),
+        req('programmes'),
+        req('admissions_steps'),
+        opt('application_cta'),
       ]),
-      page('facilities', 'facilities', 'Facilities and gallery', [req('facilities'), opt('gallery')]),
+      page('facilities', 'facilities', 'Facilities and gallery', [
+        req('facilities'),
+        opt('gallery'),
+      ]),
       page('contact', 'contact', 'Contact and apply', [
-        req('contact_block'), req('contact_form'), opt('calendar_notices'), opt('map_hours'),
+        req('contact_block'),
+        req('contact_form'),
+        opt('calendar_notices'),
+        opt('map_hours'),
       ]),
-      page('landing', 'admissions', 'Admissions drive', [
-        req('landing_hero'), req('offer_details'), opt('benefits'), req('landing_form'),
-      ], 'landing'),
+      page(
+        'landing',
+        'admissions',
+        'Admissions drive',
+        [req('landing_hero'), req('offer_details'), opt('benefits'), req('landing_form')],
+        'landing',
+      ),
     ],
   },
   hotels_hospitality: {
@@ -148,16 +224,28 @@ export const BLUEPRINTS: Record<IndustryKey, IndustryBlueprint> = {
     name: 'Hotels and Hospitality',
     primaryConversion: 'Booking enquiry',
     pages: [
-      page('home', '', 'Home', [req('hero'), req('room_list'), opt('amenities'), opt('offers'), req('cta_banner')]),
+      page('home', '', 'Home', [
+        req('hero'),
+        req('room_list'),
+        opt('amenities'),
+        opt('offers'),
+        req('cta_banner'),
+      ]),
       page('rooms', 'rooms', 'Rooms', [req('room_list'), opt('cta_banner')]),
       page('amenities', 'amenities', 'Amenities and gallery', [req('amenities'), opt('gallery')]),
       page('offers', 'offers', 'Offers and location', [req('offers'), req('map_hours')]),
       page('contact', 'contact', 'Contact and booking', [
-        req('contact_block'), req('booking_enquiry_form'), opt('social_links'),
+        req('contact_block'),
+        req('booking_enquiry_form'),
+        opt('social_links'),
       ]),
-      page('landing', 'offer', 'Seasonal package', [
-        req('landing_hero'), req('offer_details'), opt('benefits'), req('landing_form'),
-      ], 'landing'),
+      page(
+        'landing',
+        'offer',
+        'Seasonal package',
+        [req('landing_hero'), req('offer_details'), opt('benefits'), req('landing_form')],
+        'landing',
+      ),
     ],
   },
 };
@@ -172,7 +260,8 @@ export function blueprintSectionTypes(industryKey: IndustryKey): SectionType[] {
 /** Section types an industry blueprint must be able to render: the required ones. */
 export function requiredSectionTypes(industryKey: IndustryKey): SectionType[] {
   const types = new Set<SectionType>();
-  for (const p of BLUEPRINTS[industryKey].pages) for (const s of p.sections) if (s.required) types.add(s.type);
+  for (const p of BLUEPRINTS[industryKey].pages)
+    for (const s of p.sections) if (s.required) types.add(s.type);
   return [...types];
 }
 

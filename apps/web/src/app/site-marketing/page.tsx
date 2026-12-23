@@ -25,8 +25,8 @@ export default async function MarketingHome() {
           <header className={styles.hero}>
             <h1>Your business, online and ready to sell</h1>
             <p className={styles.lead}>
-              EDS designs, builds and publishes a professional website for your business, then gives you a
-              simple Website Manager to keep it up to date.
+              EDS designs, builds and publishes a professional website for your business, then gives
+              you a simple Website Manager to keep it up to date.
             </p>
           </header>
 
@@ -46,7 +46,8 @@ export default async function MarketingHome() {
                 </p>
                 {p.priceValidUntil && (
                   <p className={styles.muted}>
-                    Price valid until {p.priceValidUntil.toLocaleDateString('en-NG', { dateStyle: 'long' })}
+                    Price valid until{' '}
+                    {p.priceValidUntil.toLocaleDateString('en-NG', { dateStyle: 'long' })}
                   </p>
                 )}
               </Stack>

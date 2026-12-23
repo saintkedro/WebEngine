@@ -33,7 +33,9 @@ export const catalogItem = z.object({
   /** What visitors see as the price. The business writes it, for example "From 5,000" or "On request". */
   priceText: optionalText(60),
   availability: z.enum(['available', 'unavailable', 'by_request']).default('available'),
-  attributes: z.record(z.string().max(40), z.union([z.string().max(120), z.number(), z.boolean()])).default({}),
+  attributes: z
+    .record(z.string().max(40), z.union([z.string().max(120), z.number(), z.boolean()]))
+    .default({}),
   image: imageRef.optional(),
   featured: z.boolean().default(false),
 });

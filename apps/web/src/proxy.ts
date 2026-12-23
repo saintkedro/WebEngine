@@ -82,5 +82,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml).*)'],
+  // Static assets are served as-is; sample-media holds the self-hosted preview photographs.
+  matcher: ['/((?!_next/static|_next/image|sample-media/|favicon.ico|robots.txt|sitemap.xml).*)'],
 };

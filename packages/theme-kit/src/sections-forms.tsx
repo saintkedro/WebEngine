@@ -17,6 +17,7 @@ interface FormContent {
 
 function Field({ field, formId }: { field: EnquiryField; formId: string }): ReactNode {
   const inputId = `${formId}-${field.name}`;
+  const wide = field.input === 'textarea';
   const common = {
     id: inputId,
     name: field.name,
@@ -25,7 +26,7 @@ function Field({ field, formId }: { field: EnquiryField; formId: string }): Reac
     ...(field.autocomplete ? { autoComplete: field.autocomplete } : {}),
   };
   return (
-    <div className="eds-field">
+    <div className={`eds-field${wide ? ' eds-field--wide' : ''}`}>
       <label htmlFor={inputId}>
         {field.label}
         {field.required ? <span className="eds-required"> (required)</span> : null}
@@ -42,7 +43,12 @@ function Field({ field, formId }: { field: EnquiryField; formId: string }): Reac
 }
 
 export function EnquiryForm({
-  id, type, variant, enquiryType, content, ctx,
+  id,
+  type,
+  variant,
+  enquiryType,
+  content,
+  ctx,
 }: {
   id: string;
   type: SectionProps['type'];
@@ -56,8 +62,14 @@ export function EnquiryForm({
   const isTarget = ctx.firstFormSectionId === id;
   const fields = ENQUIRY_FORMS[enquiryType];
   return (
-    <SectionFrame id={id} type={type} variant={variant} heading={content.heading} intro={content.intro}>
-      <div id={isTarget ? 'enquiry' : undefined}>
+    <SectionFrame
+      id={id}
+      type={type}
+      variant={variant}
+      heading={content.heading}
+      intro={content.intro}
+    >
+      <div id={isTarget ? 'enquiry' : undefined} className="eds-form-wrap">
         <form className="eds-form" method="post" {...(action ? { action } : {})}>
           <fieldset disabled={!action}>
             <legend className="eds-sr-only">{content.heading ?? 'Enquiry form'}</legend>
@@ -67,9 +79,17 @@ export function EnquiryForm({
                 <input type="hidden" name="section_id" value={id} />
               </>
             ) : null}
-            {fields.map((field) => <Field key={field.name} field={field} formId={formId} />)}
-            {hasText(content.consentText) ? <p className="eds-consent">{content.consentText}</p> : null}
-            <button type="submit" className="eds-btn eds-btn--primary">{content.submitLabel}</button>
+            <div className="eds-form__grid">
+              {fields.map((field) => (
+                <Field key={field.name} field={field} formId={formId} />
+              ))}
+            </div>
+            {hasText(content.consentText) ? (
+              <p className="eds-consent">{content.consentText}</p>
+            ) : null}
+            <button type="submit" className="eds-btn eds-btn--primary eds-form__submit">
+              {content.submitLabel}
+            </button>
           </fieldset>
           {!action ? (
             <p className="eds-form-note" role="note">
@@ -83,20 +103,86 @@ export function EnquiryForm({
 }
 
 export const ContactForm = ({ id, type, variant, content, ctx }: SectionProps<'contact_form'>) => (
-  <EnquiryForm id={id} type={type} variant={variant} content={content} ctx={ctx} enquiryType={content.purpose} />
+  <EnquiryForm
+    id={id}
+    type={type}
+    variant={variant}
+    content={content}
+    ctx={ctx}
+    enquiryType={content.purpose}
+  />
 );
-export const ReservationForm = ({ id, type, variant, content, ctx }: SectionProps<'reservation_form'>) => (
-  <EnquiryForm id={id} type={type} variant={variant} content={content} ctx={ctx} enquiryType="reservation" />
+export const ReservationForm = ({
+  id,
+  type,
+  variant,
+  content,
+  ctx,
+}: SectionProps<'reservation_form'>) => (
+  <EnquiryForm
+    id={id}
+    type={type}
+    variant={variant}
+    content={content}
+    ctx={ctx}
+    enquiryType="reservation"
+  />
 );
-export const PropertyEnquiryForm = ({ id, type, variant, content, ctx }: SectionProps<'property_enquiry_form'>) => (
-  <EnquiryForm id={id} type={type} variant={variant} content={content} ctx={ctx} enquiryType="property" />
+export const PropertyEnquiryForm = ({
+  id,
+  type,
+  variant,
+  content,
+  ctx,
+}: SectionProps<'property_enquiry_form'>) => (
+  <EnquiryForm
+    id={id}
+    type={type}
+    variant={variant}
+    content={content}
+    ctx={ctx}
+    enquiryType="property"
+  />
 );
-export const ConsultationForm = ({ id, type, variant, content, ctx }: SectionProps<'consultation_form'>) => (
-  <EnquiryForm id={id} type={type} variant={variant} content={content} ctx={ctx} enquiryType="consultation" />
+export const ConsultationForm = ({
+  id,
+  type,
+  variant,
+  content,
+  ctx,
+}: SectionProps<'consultation_form'>) => (
+  <EnquiryForm
+    id={id}
+    type={type}
+    variant={variant}
+    content={content}
+    ctx={ctx}
+    enquiryType="consultation"
+  />
 );
-export const BookingEnquiryForm = ({ id, type, variant, content, ctx }: SectionProps<'booking_enquiry_form'>) => (
-  <EnquiryForm id={id} type={type} variant={variant} content={content} ctx={ctx} enquiryType="room_booking" />
+export const BookingEnquiryForm = ({
+  id,
+  type,
+  variant,
+  content,
+  ctx,
+}: SectionProps<'booking_enquiry_form'>) => (
+  <EnquiryForm
+    id={id}
+    type={type}
+    variant={variant}
+    content={content}
+    ctx={ctx}
+    enquiryType="room_booking"
+  />
 );
 export const LandingForm = ({ id, type, variant, content, ctx }: SectionProps<'landing_form'>) => (
-  <EnquiryForm id={id} type={type} variant={variant} content={content} ctx={ctx} enquiryType="contact" />
+  <EnquiryForm
+    id={id}
+    type={type}
+    variant={variant}
+    content={content}
+    ctx={ctx}
+    enquiryType="contact"
+  />
 );

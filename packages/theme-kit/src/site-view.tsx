@@ -73,7 +73,11 @@ export function planPage(page: RenderablePage, theme: ThemeDefinition, display: 
   for (const section of page.sections) {
     if (!section.visible) continue;
     if (hidden.has(section.id)) {
-      plan.skipped.push({ id: section.id, type: section.type, reason: 'hidden because this theme does not support it' });
+      plan.skipped.push({
+        id: section.id,
+        type: section.type,
+        reason: 'hidden because this theme does not support it',
+      });
       continue;
     }
     if (!isSectionType(section.type)) {
@@ -82,12 +86,20 @@ export function planPage(page: RenderablePage, theme: ThemeDefinition, display: 
     }
     const variant = supportedVariant(theme.manifest, section.type, section.variant);
     if (variant === null) {
-      plan.skipped.push({ id: section.id, type: section.type, reason: 'not supported by this theme' });
+      plan.skipped.push({
+        id: section.id,
+        type: section.type,
+        reason: 'not supported by this theme',
+      });
       continue;
     }
     const parsed = parseSectionContent(section.type, section.content);
     if (!parsed.ok) {
-      plan.skipped.push({ id: section.id, type: section.type, reason: 'its content is incomplete or invalid' });
+      plan.skipped.push({
+        id: section.id,
+        type: section.type,
+        reason: 'its content is incomplete or invalid',
+      });
       continue;
     }
     plan.sections.push({ id: section.id, type: section.type, variant, content: parsed.content });
@@ -95,7 +107,11 @@ export function planPage(page: RenderablePage, theme: ThemeDefinition, display: 
   return plan;
 }
 
-function rendererFor(theme: ThemeDefinition, type: SectionType, variant: string): SectionRenderer<SectionType> {
+function rendererFor(
+  theme: ThemeDefinition,
+  type: SectionType,
+  variant: string,
+): SectionRenderer<SectionType> {
   const custom = theme.renderers?.[`${type}:${variant}`] ?? theme.renderers?.[type];
   return (custom ?? BASE_RENDERERS[type]) as unknown as SectionRenderer<SectionType>;
 }
@@ -117,7 +133,8 @@ export function SiteView(props: SiteViewProps): ReactNode {
 
   const h1Owner = plan.sections.find((s) => H1_SECTIONS.has(s.type))?.id ?? null;
   const firstForm =
-    plan.sections.find((s) => SECTIONS[s.type].enquiry !== undefined || s.type === 'contact_form')?.id ?? null;
+    plan.sections.find((s) => SECTIONS[s.type].enquiry !== undefined || s.type === 'contact_form')
+      ?.id ?? null;
 
   const ctx: RenderContext = {
     site,
@@ -150,7 +167,9 @@ export function SiteView(props: SiteViewProps): ReactNode {
             <p>Preview note: some sections are not shown.</p>
             <ul>
               {plan.skipped.map((s) => (
-                <li key={s.id}>{SECTIONS[s.type as SectionType]?.label ?? s.type}: {s.reason}</li>
+                <li key={s.id}>
+                  {SECTIONS[s.type as SectionType]?.label ?? s.type}: {s.reason}
+                </li>
               ))}
             </ul>
           </div>

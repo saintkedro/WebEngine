@@ -18,7 +18,15 @@ import { isValidVariant, SECTIONS, SECTION_TYPES, type SectionType } from './sec
 export const THEME_TIERS = ['essential', 'premium', 'exclusive'] as const;
 export type ThemeTier = (typeof THEME_TIERS)[number];
 
-export const PALETTE_ROLES = ['background', 'surface', 'text', 'muted', 'primary', 'accent', 'border'] as const;
+export const PALETTE_ROLES = [
+  'background',
+  'surface',
+  'text',
+  'muted',
+  'primary',
+  'accent',
+  'border',
+] as const;
 export type PaletteRole = (typeof PALETTE_ROLES)[number];
 
 export const colourPalette = z.object({
@@ -40,7 +48,10 @@ export type ColourPalette = z.infer<typeof colourPalette>;
 const fontStack = z
   .string()
   .max(300)
-  .regex(/^[A-Za-z0-9 ,"'-]+$/, 'Font stacks may only contain letters, numbers, spaces, commas, quotes and hyphens');
+  .regex(
+    /^[A-Za-z0-9 ,"'-]+$/,
+    'Font stacks may only contain letters, numbers, spaces, commas, quotes and hyphens',
+  );
 
 export const fontPairing = z.object({
   key: keySchema,
@@ -73,7 +84,10 @@ export const themeManifest = z
     engineVersion: z.number().int().positive(),
     /** Layout shell key per page kind. The default shell is "standard". */
     layouts: z.object({ home: keySchema, inner: keySchema, landing: keySchema }),
-    sections: z.partialRecord(z.enum(SECTION_TYPES as [SectionType, ...SectionType[]]), sectionSupport),
+    sections: z.partialRecord(
+      z.enum(SECTION_TYPES as [SectionType, ...SectionType[]]),
+      sectionSupport,
+    ),
     palettes: z.array(colourPalette).min(1).max(8),
     defaultPaletteKey: keySchema,
     fontPairings: z.array(fontPairing).min(1).max(4),
@@ -108,10 +122,14 @@ export const themeManifest = z
     }),
   })
   .superRefine((manifest, ctx) => {
-    const issue = (message: string, path: (string | number)[]) => ctx.addIssue({ code: 'custom', message, path });
+    const issue = (message: string, path: (string | number)[]) =>
+      ctx.addIssue({ code: 'custom', message, path });
 
     if (manifest.engineVersion > ENGINE_VERSION) {
-      issue(`Needs content model v${manifest.engineVersion}; this platform provides v${ENGINE_VERSION}`, ['engineVersion']);
+      issue(
+        `Needs content model v${manifest.engineVersion}; this platform provides v${ENGINE_VERSION}`,
+        ['engineVersion'],
+      );
     }
 
     for (const [type, support] of Object.entries(manifest.sections)) {
@@ -119,46 +137,73 @@ export const themeManifest = z
       const vocabulary = SECTIONS[sectionType].variants as readonly string[];
       for (const variant of support.variants) {
         if (!isValidVariant(sectionType, variant)) {
-          issue(`"${variant}" is not a ${type} variant (${vocabulary.join(', ')})`, ['sections', type, 'variants']);
+          issue(`"${variant}" is not a ${type} variant (${vocabulary.join(', ')})`, [
+            'sections',
+            type,
+            'variants',
+          ]);
         }
       }
       if (!support.variants.includes(support.defaultVariant)) {
-        issue('defaultVariant must be one of the supported variants', ['sections', type, 'defaultVariant']);
+        issue('defaultVariant must be one of the supported variants', [
+          'sections',
+          type,
+          'defaultVariant',
+        ]);
       }
-      if (support.fallbackVariant !== undefined && !support.variants.includes(support.fallbackVariant)) {
-        issue('fallbackVariant must be one of the supported variants', ['sections', type, 'fallbackVariant']);
+      if (
+        support.fallbackVariant !== undefined &&
+        !support.variants.includes(support.fallbackVariant)
+      ) {
+        issue('fallbackVariant must be one of the supported variants', [
+          'sections',
+          type,
+          'fallbackVariant',
+        ]);
       }
     }
 
     for (const required of manifest.requiredSections) {
-      if (!manifest.sections[required]) issue(`Required section ${required} is not supported`, ['requiredSections']);
+      if (!manifest.sections[required])
+        issue(`Required section ${required} is not supported`, ['requiredSections']);
     }
 
     const paletteKeys = manifest.palettes.map((p) => p.key);
-    if (new Set(paletteKeys).size !== paletteKeys.length) issue('Palette keys must be unique', ['palettes']);
-    if (!paletteKeys.includes(manifest.defaultPaletteKey)) issue('Unknown defaultPaletteKey', ['defaultPaletteKey']);
+    if (new Set(paletteKeys).size !== paletteKeys.length)
+      issue('Palette keys must be unique', ['palettes']);
+    if (!paletteKeys.includes(manifest.defaultPaletteKey))
+      issue('Unknown defaultPaletteKey', ['defaultPaletteKey']);
     for (const palette of manifest.palettes) {
       for (const role of PALETTE_ROLES) {
-        if (!isHexColour(palette.colours[role])) issue(`Palette ${palette.key} has an invalid ${role}`, ['palettes']);
+        if (!isHexColour(palette.colours[role]))
+          issue(`Palette ${palette.key} has an invalid ${role}`, ['palettes']);
       }
     }
 
     const fontKeys = manifest.fontPairings.map((f) => f.key);
-    if (new Set(fontKeys).size !== fontKeys.length) issue('Font pairing keys must be unique', ['fontPairings']);
+    if (new Set(fontKeys).size !== fontKeys.length)
+      issue('Font pairing keys must be unique', ['fontPairings']);
     if (!fontKeys.includes(manifest.defaultFontPairingKey)) {
       issue('Unknown defaultFontPairingKey', ['defaultFontPairingKey']);
     }
 
     const c = manifest.customisation;
-    if (!c.headerStyles.includes(c.defaultHeaderStyle)) issue('Default header style not offered', ['customisation']);
-    if (!c.densities.includes(c.defaultDensity)) issue('Default density not offered', ['customisation']);
-    if (!c.buttonShapes.includes(c.defaultButtonShape)) issue('Default button shape not offered', ['customisation']);
+    if (!c.headerStyles.includes(c.defaultHeaderStyle))
+      issue('Default header style not offered', ['customisation']);
+    if (!c.densities.includes(c.defaultDensity))
+      issue('Default density not offered', ['customisation']);
+    if (!c.buttonShapes.includes(c.defaultButtonShape))
+      issue('Default button shape not offered', ['customisation']);
   });
 
 export type ThemeManifest = z.output<typeof themeManifest>;
 
 /** The variant a theme will actually render for a section, or null when the type is unsupported. */
-export function supportedVariant(manifest: ThemeManifest, type: SectionType, requested: string | null): string | null {
+export function supportedVariant(
+  manifest: ThemeManifest,
+  type: SectionType,
+  requested: string | null,
+): string | null {
   const support = manifest.sections[type];
   if (!support) return null;
   if (requested && support.variants.includes(requested)) return requested;

@@ -6,19 +6,33 @@ import type { RenderContext, SectionProps } from './types.ts';
 // Core, banner and landing sections.
 
 const DAY_NAMES: Record<Weekday, string> = {
-  mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday',
+  mon: 'Monday',
+  tue: 'Tuesday',
+  wed: 'Wednesday',
+  thu: 'Thursday',
+  fri: 'Friday',
+  sat: 'Saturday',
+  sun: 'Sunday',
 };
 
 const SOCIAL_NAMES: Record<string, string> = {
-  facebook: 'Facebook', instagram: 'Instagram', x: 'X', tiktok: 'TikTok', youtube: 'YouTube',
-  linkedin: 'LinkedIn', whatsapp: 'WhatsApp',
+  facebook: 'Facebook',
+  instagram: 'Instagram',
+  x: 'X',
+  tiktok: 'TikTok',
+  youtube: 'YouTube',
+  linkedin: 'LinkedIn',
+  whatsapp: 'WhatsApp',
 };
 
 export function Hero({ id, variant, content, ctx, isH1 }: SectionProps<'hero'>): ReactNode {
   const Heading = isH1 ? 'h1' : 'h2';
   const hasImage = Boolean(content.image);
   return (
-    <section id={`s-${id}`} className={`eds-section eds-s-hero eds-v-${variant}${hasImage ? '' : ' eds-no-image'}`}>
+    <section
+      id={`s-${id}`}
+      className={`eds-section eds-s-hero eds-v-${variant}${hasImage ? '' : ' eds-no-image'}`}
+    >
       {variant === 'overlay' && hasImage ? (
         <div className="eds-hero__backdrop">
           <ImageSlot image={content.image} ctx={ctx} eager sizes="100vw" />
@@ -28,7 +42,9 @@ export function Hero({ id, variant, content, ctx, isH1 }: SectionProps<'hero'>):
         <div className="eds-hero__text">
           {hasText(content.eyebrow) ? <p className="eds-eyebrow">{content.eyebrow}</p> : null}
           <Heading className="eds-hero__title">{content.headline}</Heading>
-          {hasText(content.subheadline) ? <p className="eds-hero__lead">{content.subheadline}</p> : null}
+          {hasText(content.subheadline) ? (
+            <p className="eds-hero__lead">{content.subheadline}</p>
+          ) : null}
           <div className="eds-actions">
             <CtaLink cta={content.primaryCta} ctx={ctx} />
             <CtaLink cta={content.secondaryCta} ctx={ctx} kind="secondary" />
@@ -36,7 +52,12 @@ export function Hero({ id, variant, content, ctx, isH1 }: SectionProps<'hero'>):
         </div>
         {variant !== 'overlay' && hasImage ? (
           <div className="eds-hero__media">
-            <ImageSlot image={content.image} ctx={ctx} eager sizes="(min-width: 60rem) 50vw, 100vw" />
+            <ImageSlot
+              image={content.image}
+              ctx={ctx}
+              eager
+              sizes="(min-width: 60rem) 50vw, 100vw"
+            />
           </div>
         ) : null}
       </div>
@@ -54,7 +75,9 @@ export function RichText({ id, type, variant, content }: SectionProps<'rich_text
             const List = block.ordered ? 'ol' : 'ul';
             return (
               <List key={index}>
-                {block.items.map((item, i) => <li key={i}>{item}</li>)}
+                {block.items.map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
               </List>
             );
           }
@@ -65,9 +88,19 @@ export function RichText({ id, type, variant, content }: SectionProps<'rich_text
   );
 }
 
-export function ImageText({ id, type, variant, content, ctx }: SectionProps<'image_text'>): ReactNode {
+export function ImageText({
+  id,
+  type,
+  variant,
+  content,
+  ctx,
+}: SectionProps<'image_text'>): ReactNode {
   return (
-    <section id={`s-${id}`} className={`eds-section eds-s-${type} eds-v-${variant}`} aria-labelledby={`h-${id}`}>
+    <section
+      id={`s-${id}`}
+      className={`eds-section eds-s-${type} eds-v-${variant}`}
+      aria-labelledby={`h-${id}`}
+    >
       <div className="eds-container eds-split">
         <div className="eds-split__media">
           <ImageSlot image={content.image} ctx={ctx} />
@@ -83,7 +116,12 @@ export function ImageText({ id, type, variant, content, ctx }: SectionProps<'ima
 }
 
 export function Gallery({
-  id, type, variant, heading, images, ctx,
+  id,
+  type,
+  variant,
+  heading,
+  images,
+  ctx,
 }: {
   id: string;
   type: SectionProps['type'];
@@ -109,13 +147,33 @@ export function Gallery({
 }
 
 export const GalleryRenderer = ({ id, type, variant, content, ctx }: SectionProps<'gallery'>) => (
-  <Gallery id={id} type={type} variant={variant} heading={content.heading} images={content.images} ctx={ctx} />
+  <Gallery
+    id={id}
+    type={type}
+    variant={variant}
+    heading={content.heading}
+    images={content.images}
+    ctx={ctx}
+  />
 );
 export const FoodGallery = ({ id, type, variant, content, ctx }: SectionProps<'food_gallery'>) => (
-  <Gallery id={id} type={type} variant={variant} heading={content.heading} images={content.images} ctx={ctx} />
+  <Gallery
+    id={id}
+    type={type}
+    variant={variant}
+    heading={content.heading}
+    images={content.images}
+    ctx={ctx}
+  />
 );
 export const Lookbook = ({ id, type, variant, content, ctx }: SectionProps<'lookbook'>) => (
-  <SectionFrame id={id} type={type} variant={variant} heading={content.heading} intro={content.intro}>
+  <SectionFrame
+    id={id}
+    type={type}
+    variant={variant}
+    heading={content.heading}
+    intro={content.intro}
+  >
     <ul className="eds-gallery">
       {content.looks.map((look, index) => (
         <li key={index} className="eds-gallery__item">
@@ -129,14 +187,21 @@ export const Lookbook = ({ id, type, variant, content, ctx }: SectionProps<'look
   </SectionFrame>
 );
 
-export function Testimonials({ id, type, variant, content }: SectionProps<'testimonials'>): ReactNode {
+export function Testimonials({
+  id,
+  type,
+  variant,
+  content,
+}: SectionProps<'testimonials'>): ReactNode {
   return (
     <SectionFrame id={id} type={type} variant={variant} heading={content.heading}>
       <ul className="eds-quotes">
         {content.items.map((item, index) => (
           <li key={index}>
             <figure className="eds-quote">
-              <blockquote><p>{item.quote}</p></blockquote>
+              <blockquote>
+                <p>{item.quote}</p>
+              </blockquote>
               <figcaption>
                 <strong>{item.author}</strong>
                 {hasText(item.detail) ? <span>{item.detail}</span> : null}
@@ -165,7 +230,14 @@ export function Faq({ id, type, variant, content }: SectionProps<'faq'>): ReactN
 }
 
 function Banner({
-  id, type, variant, headline, body, ctx, primary, secondary,
+  id,
+  type,
+  variant,
+  headline,
+  body,
+  ctx,
+  primary,
+  secondary,
 }: {
   id: string;
   type: SectionProps['type'];
@@ -177,7 +249,11 @@ function Banner({
   secondary?: Parameters<typeof CtaLink>[0]['cta'];
 }): ReactNode {
   return (
-    <section id={`s-${id}`} className={`eds-section eds-s-${type} eds-v-${variant} eds-banner`} aria-labelledby={`h-${id}`}>
+    <section
+      id={`s-${id}`}
+      className={`eds-section eds-s-${type} eds-v-${variant} eds-banner`}
+      aria-labelledby={`h-${id}`}
+    >
       <div className="eds-container eds-banner__inner">
         <div className="eds-banner__text">
           <h2 id={`h-${id}`}>{headline}</h2>
@@ -193,45 +269,120 @@ function Banner({
 }
 
 export const CtaBanner = ({ id, type, variant, content, ctx }: SectionProps<'cta_banner'>) => (
-  <Banner id={id} type={type} variant={variant} headline={content.headline} body={content.body} ctx={ctx}
-    primary={content.cta} secondary={content.secondaryCta} />
+  <Banner
+    id={id}
+    type={type}
+    variant={variant}
+    headline={content.headline}
+    body={content.body}
+    ctx={ctx}
+    primary={content.cta}
+    secondary={content.secondaryCta}
+  />
 );
-export const ApplicationCta = ({ id, type, variant, content, ctx }: SectionProps<'application_cta'>) => (
-  <Banner id={id} type={type} variant={variant} headline={content.headline}
-    body={[content.body, content.deadlineText].filter(hasText).join(' ') || undefined} ctx={ctx} primary={content.cta} />
+export const ApplicationCta = ({
+  id,
+  type,
+  variant,
+  content,
+  ctx,
+}: SectionProps<'application_cta'>) => (
+  <Banner
+    id={id}
+    type={type}
+    variant={variant}
+    headline={content.headline}
+    body={[content.body, content.deadlineText].filter(hasText).join(' ') || undefined}
+    ctx={ctx}
+    primary={content.cta}
+  />
 );
 export const LandingCta = ({ id, type, variant, content, ctx }: SectionProps<'landing_cta'>) => (
-  <Banner id={id} type={type} variant={variant} headline={content.headline} body={content.body} ctx={ctx}
-    primary={content.cta} />
+  <Banner
+    id={id}
+    type={type}
+    variant={variant}
+    headline={content.headline}
+    body={content.body}
+    ctx={ctx}
+    primary={content.cta}
+  />
 );
 
-export function WhatsappOrderCta({ id, type, variant, content, ctx }: SectionProps<'whatsapp_order_cta'>): ReactNode {
+export function WhatsappOrderCta({
+  id,
+  type,
+  variant,
+  content,
+  ctx,
+}: SectionProps<'whatsapp_order_cta'>): ReactNode {
   const cta = {
     label: content.buttonLabel,
     target: { kind: 'whatsapp' as const, message: content.messageTemplate },
   };
   const hasWhatsapp = Boolean(ctx.business.whatsapp);
   return (
-    <Banner id={id} type={type} variant={variant} headline={content.headline} body={content.body} ctx={ctx}
-      primary={hasWhatsapp ? cta : { label: 'Contact us', target: { kind: 'form' as const } }} />
+    <Banner
+      id={id}
+      type={type}
+      variant={variant}
+      headline={content.headline}
+      body={content.body}
+      ctx={ctx}
+      primary={hasWhatsapp ? cta : { label: 'Contact us', target: { kind: 'form' as const } }}
+    />
   );
 }
 
-export function ContactBlock({ id, type, variant, content, ctx }: SectionProps<'contact_block'>): ReactNode {
+export function ContactBlock({
+  id,
+  type,
+  variant,
+  content,
+  ctx,
+}: SectionProps<'contact_block'>): ReactNode {
   const b = ctx.business;
   const rows: { label: string; node: ReactNode }[] = [];
   if (content.showPhone && b.phone) {
-    rows.push({ label: 'Phone', node: <TextLink target={{ kind: 'phone' }} ctx={ctx}>{b.phone}</TextLink> });
+    rows.push({
+      label: 'Phone',
+      node: (
+        <TextLink target={{ kind: 'phone' }} ctx={ctx}>
+          {b.phone}
+        </TextLink>
+      ),
+    });
   }
   if (content.showWhatsapp && b.whatsapp) {
-    rows.push({ label: 'WhatsApp', node: <TextLink target={{ kind: 'whatsapp' }} ctx={ctx}>{b.whatsapp}</TextLink> });
+    rows.push({
+      label: 'WhatsApp',
+      node: (
+        <TextLink target={{ kind: 'whatsapp' }} ctx={ctx}>
+          {b.whatsapp}
+        </TextLink>
+      ),
+    });
   }
   if (content.showEmail && b.email) {
-    rows.push({ label: 'Email', node: <TextLink target={{ kind: 'email' }} ctx={ctx}>{b.email}</TextLink> });
+    rows.push({
+      label: 'Email',
+      node: (
+        <TextLink target={{ kind: 'email' }} ctx={ctx}>
+          {b.email}
+        </TextLink>
+      ),
+    });
   }
-  if (content.showAddress && b.address) rows.push({ label: 'Address', node: <address>{b.address}</address> });
+  if (content.showAddress && b.address)
+    rows.push({ label: 'Address', node: <address>{b.address}</address> });
   return (
-    <SectionFrame id={id} type={type} variant={variant} heading={content.heading} intro={content.intro}>
+    <SectionFrame
+      id={id}
+      type={type}
+      variant={variant}
+      heading={content.heading}
+      intro={content.intro}
+    >
       {rows.length > 0 ? (
         <dl className="eds-contact">
           {rows.map((row) => (
@@ -242,14 +393,18 @@ export function ContactBlock({ id, type, variant, content, ctx }: SectionProps<'
           ))}
         </dl>
       ) : (
-        ctx.mode !== 'live' && <p className="eds-empty">Contact details from your business profile appear here.</p>
+        ctx.mode !== 'live' && (
+          <p className="eds-empty">Contact details from your business profile appear here.</p>
+        )
       )}
     </SectionFrame>
   );
 }
 
 export function MapHours({ id, type, variant, content }: SectionProps<'map_hours'>): ReactNode {
-  const ordered = [...content.hours].sort((a, b) => WEEKDAYS.indexOf(a.day) - WEEKDAYS.indexOf(b.day));
+  const ordered = [...content.hours].sort(
+    (a, b) => WEEKDAYS.indexOf(a.day) - WEEKDAYS.indexOf(b.day),
+  );
   return (
     <SectionFrame id={id} type={type} variant={variant} heading={content.heading}>
       {ordered.length > 0 ? (
@@ -268,14 +423,21 @@ export function MapHours({ id, type, variant, content }: SectionProps<'map_hours
       {hasText(content.note) ? <p className="eds-note">{content.note}</p> : null}
       {content.mapUrl ? (
         <p>
-          <a className="eds-link" href={content.mapUrl} rel="noopener noreferrer">View on a map</a>
+          <a className="eds-link" href={content.mapUrl} rel="noopener noreferrer">
+            View on a map
+          </a>
         </p>
       ) : null}
     </SectionFrame>
   );
 }
 
-export function SocialLinks({ id, type, variant, content }: SectionProps<'social_links'>): ReactNode {
+export function SocialLinks({
+  id,
+  type,
+  variant,
+  content,
+}: SectionProps<'social_links'>): ReactNode {
   return (
     <SectionFrame id={id} type={type} variant={variant} heading={content.heading}>
       <ul className="eds-social">
@@ -293,32 +455,53 @@ export function SocialLinks({ id, type, variant, content }: SectionProps<'social
 
 // Landing sections ---------------------------------------------------------------
 
-export function LandingHero({ id, variant, content, ctx }: SectionProps<'landing_hero'>): ReactNode {
+export function LandingHero({
+  id,
+  variant,
+  content,
+  ctx,
+}: SectionProps<'landing_hero'>): ReactNode {
   const hasImage = Boolean(content.image);
   return (
-    <section id={`s-${id}`} className={`eds-section eds-s-landing_hero eds-v-${variant}${hasImage ? '' : ' eds-no-image'}`}>
+    <section
+      id={`s-${id}`}
+      className={`eds-section eds-s-landing_hero eds-v-${variant}${hasImage ? '' : ' eds-no-image'}`}
+    >
       <div className="eds-container eds-hero__inner">
         <div className="eds-hero__text">
           <h1 className="eds-hero__title">{content.headline}</h1>
-          {hasText(content.subheadline) ? <p className="eds-hero__lead">{content.subheadline}</p> : null}
-          <div className="eds-actions"><CtaLink cta={content.cta} ctx={ctx} /></div>
+          {hasText(content.subheadline) ? (
+            <p className="eds-hero__lead">{content.subheadline}</p>
+          ) : null}
+          <div className="eds-actions">
+            <CtaLink cta={content.cta} ctx={ctx} />
+          </div>
         </div>
         {hasImage ? (
-          <div className="eds-hero__media"><ImageSlot image={content.image} ctx={ctx} eager /></div>
+          <div className="eds-hero__media">
+            <ImageSlot image={content.image} ctx={ctx} eager />
+          </div>
         ) : null}
       </div>
     </section>
   );
 }
 
-export function OfferDetails({ id, type, variant, content }: SectionProps<'offer_details'>): ReactNode {
+export function OfferDetails({
+  id,
+  type,
+  variant,
+  content,
+}: SectionProps<'offer_details'>): ReactNode {
   return (
     <SectionFrame id={id} type={type} variant={variant} heading={content.heading}>
       <div className="eds-prose">
         <p>{content.body}</p>
         {content.highlights.length > 0 ? (
           <ul className="eds-checks">
-            {content.highlights.map((h, i) => <li key={i}>{h}</li>)}
+            {content.highlights.map((h, i) => (
+              <li key={i}>{h}</li>
+            ))}
           </ul>
         ) : null}
         {hasText(content.validText) ? <p className="eds-note">{content.validText}</p> : null}

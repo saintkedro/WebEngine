@@ -1,6 +1,9 @@
+import { existsSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createElement } from 'react';
 import { describe, expect, it } from 'vitest';
-import { createManifest } from '@eds/content-model';
+import { createManifest, SAMPLE_MEDIA_ASSETS } from '@eds/content-model';
 import { defineTheme } from '@eds/theme-kit';
 import { THEME_MANIFESTS } from '@eds/theme-registry';
 import { loadTheme } from '@eds/theme-registry/load';
@@ -27,6 +30,15 @@ describe('every launch theme passes the quality gate', () => {
       expect(report.stats.cssBytes).toBeLessThanOrEqual(theme!.manifest.performance.maxCssBytes);
     });
   }
+
+  it('ships every sample preview photograph in apps/web/public', () => {
+    const webPublic = fileURLToPath(new URL('../../../apps/web/public', import.meta.url));
+    for (const asset of SAMPLE_MEDIA_ASSETS) {
+      const fullPath = join(webPublic, asset.src);
+      expect(existsSync(fullPath), `missing ${asset.src}`).toBe(true);
+      expect(statSync(fullPath).size, `empty ${asset.src}`).toBeGreaterThan(8_000);
+    }
+  });
 });
 
 describe('the gate catches broken themes', () => {
@@ -37,10 +49,41 @@ describe('the gate catches broken themes', () => {
       description: 'A theme that is broken on purpose.',
       industry: 'retail_fashion',
       palettes: [
-        { key: 'light', name: 'Light', colours: { background: '#ffffff', surface: '#f4f4f1', text: '#1a1a1a', muted: '#4a4a4a', primary: '#1f3a5f', accent: '#8a3b00', border: '#d6d6d0' } },
-        { key: 'dark', name: 'Dark', colours: { background: '#101820', surface: '#1b2733', text: '#f2f2f2', muted: '#c4ccd4', primary: '#8fc1ff', accent: '#ffb27a', border: '#33414f' } },
+        {
+          key: 'light',
+          name: 'Light',
+          colours: {
+            background: '#ffffff',
+            surface: '#f4f4f1',
+            text: '#1a1a1a',
+            muted: '#4a4a4a',
+            primary: '#1f3a5f',
+            accent: '#8a3b00',
+            border: '#d6d6d0',
+          },
+        },
+        {
+          key: 'dark',
+          name: 'Dark',
+          colours: {
+            background: '#101820',
+            surface: '#1b2733',
+            text: '#f2f2f2',
+            muted: '#c4ccd4',
+            primary: '#8fc1ff',
+            accent: '#ffb27a',
+            border: '#33414f',
+          },
+        },
       ],
-      fontPairings: [{ key: 'system', name: 'System', heading: 'system-ui, sans-serif', body: 'system-ui, sans-serif' }],
+      fontPairings: [
+        {
+          key: 'system',
+          name: 'System',
+          heading: 'system-ui, sans-serif',
+          body: 'system-ui, sans-serif',
+        },
+      ],
       shape: { radius: 'small', shadow: 'none' },
       ...overrides,
     });
@@ -79,11 +122,14 @@ describe('the gate catches broken themes', () => {
       css: '',
       renderers: {
         hero: () =>
-          createElement('section', null,
+          createElement(
+            'section',
+            null,
             createElement('h1', null, 'One'),
             createElement('h1', null, 'Two'),
             createElement('h4', null, 'Skipped levels'),
-            createElement('script', null, 'alert(1)')),
+            createElement('script', null, 'alert(1)'),
+          ),
       },
     });
     const report = await runQualityGate(theme);

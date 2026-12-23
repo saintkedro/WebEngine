@@ -55,7 +55,9 @@ export interface SectionProps<T extends SectionType = SectionType> {
   isH1: boolean;
 }
 
-export type SectionRenderer<T extends SectionType = SectionType> = (props: SectionProps<T>) => ReactNode;
+export type SectionRenderer<T extends SectionType = SectionType> = (
+  props: SectionProps<T>,
+) => ReactNode;
 
 export interface ShellProps {
   ctx: RenderContext;

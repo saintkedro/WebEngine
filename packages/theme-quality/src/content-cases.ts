@@ -16,8 +16,15 @@ export function gateFixture(type: SectionType): Json | undefined {
     return {
       heading: 'Quality gate fixture',
       items: [
-        { quote: 'Layout fixture text for the quality gate. This is not a customer quote.', author: 'Gate fixture', detail: 'Not shown to customers' },
-        { quote: 'A second fixture entry, used to check how cards sit side by side.', author: 'Gate fixture two' },
+        {
+          quote: 'Layout fixture text for the quality gate. This is not a customer quote.',
+          author: 'Gate fixture',
+          detail: 'Not shown to customers',
+        },
+        {
+          quote: 'A second fixture entry, used to check how cards sit side by side.',
+          author: 'Gate fixture two',
+        },
         { quote: 'A third fixture entry.', author: 'Gate fixture three' },
       ],
     };
@@ -28,7 +35,9 @@ export function gateFixture(type: SectionType): Json | undefined {
 function mapValues(value: Json, fn: (value: Json) => Json): Json {
   if (Array.isArray(value)) return value.map((item) => mapValues(item, fn));
   if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, mapValues(inner, fn)]));
+    return Object.fromEntries(
+      Object.entries(value).map(([key, inner]) => [key, mapValues(inner, fn)]),
+    );
   }
   return fn(value);
 }
@@ -36,7 +45,9 @@ function mapValues(value: Json, fn: (value: Json) => Json): Json {
 function mapArrays(value: Json, fn: (items: Json[]) => Json[]): Json {
   if (Array.isArray(value)) return fn(value.map((item) => mapArrays(item, fn)));
   if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, mapArrays(inner, fn)]));
+    return Object.fromEntries(
+      Object.entries(value).map(([key, inner]) => [key, mapArrays(inner, fn)]),
+    );
   }
   return value;
 }
@@ -47,7 +58,9 @@ const isValid = (type: SectionType, content: Json) => parseSectionContent(type, 
 export function stretchContent(type: SectionType, content: Json): Json {
   for (const factor of [8, 4, 2]) {
     const candidate = mapValues(content, (value) =>
-      typeof value === 'string' && /\s/.test(value) ? Array.from({ length: factor }, () => value).join(' ') : value,
+      typeof value === 'string' && /\s/.test(value)
+        ? Array.from({ length: factor }, () => value).join(' ')
+        : value,
     );
     if (isValid(type, candidate)) return candidate;
   }
@@ -64,7 +77,9 @@ export function thinContent(type: SectionType, content: Json, count: number): Js
 export function widenContent(type: SectionType, content: Json, count: number): Json {
   for (const size of [count, 24, 12, 8]) {
     const candidate = mapArrays(content, (items) =>
-      items.length === 0 || items.length >= size ? items : Array.from({ length: size }, (_, i) => items[i % items.length]),
+      items.length === 0 || items.length >= size
+        ? items
+        : Array.from({ length: size }, (_, i) => items[i % items.length]),
     );
     if (isValid(type, candidate)) return candidate;
   }
@@ -78,7 +93,9 @@ export function withoutImages(content: Json): Json {
     if (value !== null && typeof value === 'object') {
       return Object.fromEntries(
         Object.entries(value)
-          .filter(([, inner]) => !(inner !== null && typeof inner === 'object' && 'mediaId' in inner))
+          .filter(
+            ([, inner]) => !(inner !== null && typeof inner === 'object' && 'mediaId' in inner),
+          )
           .map(([key, inner]) => [key, strip(inner)]),
       );
     }

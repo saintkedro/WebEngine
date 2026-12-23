@@ -8,8 +8,17 @@ import styles from '../../surfaces.module.css';
 export const metadata: Metadata = { title: 'Design system', robots: { index: false } };
 
 const COLOURS = [
-  'primary', 'primary-subtle', 'accent', 'text', 'text-muted', 'bg-subtle', 'border',
-  'info', 'success', 'warning', 'danger',
+  'primary',
+  'primary-subtle',
+  'accent',
+  'text',
+  'text-muted',
+  'bg-subtle',
+  'border',
+  'info',
+  'success',
+  'warning',
+  'danger',
 ];
 
 export default async function DesignSystemPage() {
@@ -23,7 +32,8 @@ export default async function DesignSystemPage() {
           <header className={styles.hero}>
             <h1>EDS design system</h1>
             <p className={styles.lead}>
-              Tokens and primitives for EDS-owned surfaces. Tenant websites use their theme tokens instead.
+              Tokens and primitives for EDS-owned surfaces. Tenant websites use their theme tokens
+              instead.
             </p>
           </header>
 
@@ -31,7 +41,10 @@ export default async function DesignSystemPage() {
             <div className={styles.swatches}>
               {COLOURS.map((name) => (
                 <div key={name} className={styles.swatch}>
-                  <div className={styles.swatchColor} style={{ background: `var(--eds-color-${name})` }} />
+                  <div
+                    className={styles.swatchColor}
+                    style={{ background: `var(--eds-color-${name})` }}
+                  />
                   <p className={styles.code}>--eds-color-{name}</p>
                 </div>
               ))}
@@ -57,7 +70,9 @@ export default async function DesignSystemPage() {
                 {(control) => <Input {...control} name="demo-name" />}
               </Field>
               <Field label="Email address" error="Enter a valid email address">
-                {(control) => <Input {...control} type="email" name="demo-email" defaultValue="not-an-email" />}
+                {(control) => (
+                  <Input {...control} type="email" name="demo-email" defaultValue="not-an-email" />
+                )}
               </Field>
             </Stack>
           </Card>
@@ -74,10 +89,18 @@ export default async function DesignSystemPage() {
 
           <Card title="Alerts">
             <Stack gap={3}>
-              <Alert tone="info" title="Information">Your website is being prepared.</Alert>
-              <Alert tone="success" title="Success">Changes published.</Alert>
-              <Alert tone="warning" title="Warning">Your hosting renews soon.</Alert>
-              <Alert tone="critical" title="Problem">We could not verify your payment.</Alert>
+              <Alert tone="info" title="Information">
+                Your website is being prepared.
+              </Alert>
+              <Alert tone="success" title="Success">
+                Changes published.
+              </Alert>
+              <Alert tone="warning" title="Warning">
+                Your hosting renews soon.
+              </Alert>
+              <Alert tone="critical" title="Problem">
+                We could not verify your payment.
+              </Alert>
             </Stack>
           </Card>
         </Stack>

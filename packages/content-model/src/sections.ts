@@ -41,7 +41,10 @@ export const GROUP_INDUSTRY: Partial<Record<SectionGroup, string>> = {
   hospitality: 'hotels_hospitality',
 };
 
-export interface SectionDefinition<V extends readonly string[] = readonly string[], S extends z.ZodType = z.ZodType> {
+export interface SectionDefinition<
+  V extends readonly string[] = readonly string[],
+  S extends z.ZodType = z.ZodType,
+> {
   group: SectionGroup;
   label: string;
   /** Variants in the shared vocabulary. A theme supports a subset. */
@@ -115,7 +118,12 @@ export const SECTIONS = {
     'core',
     'Image and text',
     ['image_left', 'image_right'],
-    z.object({ heading: text(120), body: text(1500), image: imageRef.optional(), cta: cta.optional() }),
+    z.object({
+      heading: text(120),
+      body: text(1500),
+      image: imageRef.optional(),
+      cta: cta.optional(),
+    }),
   ),
   feature_list: section(
     'core',
@@ -135,14 +143,21 @@ export const SECTIONS = {
     ['cards', 'single'],
     z.object({
       heading: optionalText(120),
-      items: items(z.object({ quote: text(500), author: text(80), detail: optionalText(80) }), 1, 12),
+      items: items(
+        z.object({ quote: text(500), author: text(80), detail: optionalText(80) }),
+        1,
+        12,
+      ),
     }),
   ),
   faq: section(
     'core',
     'Questions and answers',
     ['default'],
-    z.object({ heading: optionalText(120), items: items(z.object({ question: text(200), answer: text(1200) }), 1, 20) }),
+    z.object({
+      heading: optionalText(120),
+      items: items(z.object({ question: text(200), answer: text(1200) }), 1, 20),
+    }),
   ),
   cta_banner: section(
     'core',
@@ -203,7 +218,11 @@ export const SECTIONS = {
     'catalogue',
     'Items by category',
     ['default'],
-    z.object({ ...heading, showPrices, itemsPerCategory: z.number().int().min(1).max(24).default(8) }),
+    z.object({
+      ...heading,
+      showPrices,
+      itemsPerCategory: z.number().int().min(1).max(24).default(8),
+    }),
   ),
   price_list: section('catalogue', 'Price list', ['default'], catalogueList),
 
@@ -215,7 +234,12 @@ export const SECTIONS = {
     z.object({
       ...heading,
       collections: items(
-        z.object({ title: text(80), description: optionalText(300), image: imageRef.optional(), cta: cta.optional() }),
+        z.object({
+          title: text(80),
+          description: optionalText(300),
+          image: imageRef.optional(),
+          cta: cta.optional(),
+        }),
         1,
         8,
       ),
@@ -269,7 +293,9 @@ export const SECTIONS = {
       ),
     }),
   ),
-  reservation_form: section('food', 'Reservation form', ['default'], form, { enquiry: 'reservation' }),
+  reservation_form: section('food', 'Reservation form', ['default'], form, {
+    enquiry: 'reservation',
+  }),
   food_gallery: section(
     'food',
     'Food gallery',
@@ -291,7 +317,9 @@ export const SECTIONS = {
     ['cards', 'featured'],
     z.object({ ...heading, agents: items(person, 1, 6), showContact: z.boolean().default(true) }),
   ),
-  property_enquiry_form: section('real_estate', 'Property enquiry form', ['default'], form, { enquiry: 'property' }),
+  property_enquiry_form: section('real_estate', 'Property enquiry form', ['default'], form, {
+    enquiry: 'property',
+  }),
 
   // Professional Services
   service_list: section(
@@ -312,7 +340,11 @@ export const SECTIONS = {
     ['default'],
     z.object({
       ...heading,
-      items: items(z.object({ title: text(120), issuer: optionalText(120), year: optionalText(12) }), 1, 16),
+      items: items(
+        z.object({ title: text(120), issuer: optionalText(120), year: optionalText(12) }),
+        1,
+        16,
+      ),
     }),
   ),
   portfolio: section(
@@ -333,7 +365,9 @@ export const SECTIONS = {
       ),
     }),
   ),
-  consultation_form: section('professional', 'Consultation form', ['default'], form, { enquiry: 'consultation' }),
+  consultation_form: section('professional', 'Consultation form', ['default'], form, {
+    enquiry: 'consultation',
+  }),
 
   // Schools and Education
   programmes: section(
@@ -367,7 +401,11 @@ export const SECTIONS = {
     ['grid', 'list'],
     z.object({
       ...heading,
-      items: items(z.object({ title: text(100), body: optionalText(400), image: imageRef.optional() }), 1, 12),
+      items: items(
+        z.object({ title: text(100), body: optionalText(400), image: imageRef.optional() }),
+        1,
+        12,
+      ),
     }),
   ),
   staff_directory: section(
@@ -388,7 +426,11 @@ export const SECTIONS = {
     ['list'],
     z.object({
       ...heading,
-      items: items(z.object({ title: text(120), dateText: text(60), body: optionalText(400) }), 1, 12),
+      items: items(
+        z.object({ title: text(120), dateText: text(60), body: optionalText(400) }),
+        1,
+        12,
+      ),
     }),
   ),
 
@@ -412,7 +454,12 @@ export const SECTIONS = {
     z.object({
       ...heading,
       items: items(
-        z.object({ title: text(100), body: optionalText(400), validText: optionalText(80), cta: cta.optional() }),
+        z.object({
+          title: text(100),
+          body: optionalText(400),
+          validText: optionalText(80),
+          cta: cta.optional(),
+        }),
         1,
         8,
       ),
@@ -427,7 +474,12 @@ export const SECTIONS = {
     'landing',
     'Landing hero',
     ['centered', 'split'],
-    z.object({ headline: text(120), subheadline: optionalText(300), image: imageRef.optional(), cta }),
+    z.object({
+      headline: text(120),
+      subheadline: optionalText(300),
+      image: imageRef.optional(),
+      cta,
+    }),
   ),
   offer_details: section(
     'landing',
@@ -474,8 +526,7 @@ export function isValidVariant(type: SectionType, variant: string): boolean {
 }
 
 export type ParsedSection =
-  | { ok: true; content: unknown }
-  | { ok: false; issues: { path: string; message: string }[] };
+  { ok: true; content: unknown } | { ok: false; issues: { path: string; message: string }[] };
 
 /** Validates untrusted stored content against its section schema. */
 export function parseSectionContent(type: SectionType, content: unknown): ParsedSection {
@@ -483,7 +534,10 @@ export function parseSectionContent(type: SectionType, content: unknown): Parsed
   if (result.success) return { ok: true, content: result.data };
   return {
     ok: false,
-    issues: result.error.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message })),
+    issues: result.error.issues.map((issue) => ({
+      path: issue.path.join('.'),
+      message: issue.message,
+    })),
   };
 }
 
